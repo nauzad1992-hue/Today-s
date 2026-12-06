@@ -333,3 +333,28 @@
   </script>
 </body>
 </html>
+const button = document.createElement('button');
+button.textContent = 'Restaurant ansehen';
+button.addEventListener('click', () => {
+  alert('Die Speisekarte kommt als Nächstes!');
+});
+  const alteKarte = karte.querySelector('.speisekarte');
+  if (alteKarte) alteKarte.remove();
+
+  const speisekarte = document.createElement('div');
+  speisekarte.className = 'speisekarte';
+
+  if (!data || data.length === 0) {
+    speisekarte.textContent = 'Keine Speiseartikel gefunden.';
+  } else {
+    data.forEach(item => {
+      const zeile = document.createElement('p');
+      const preis = Number(item.preis).toFixed(2).replace('.', ',');
+      zeile.textContent =
+        `${item.artikelname} – ${item.preis_ab ? 'ab ' : ''}${preis} €`;
+      speisekarte.appendChild(zeile);
+    });
+  }
+
+  karte.appendChild(speisekarte);
+});
