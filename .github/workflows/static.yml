@@ -144,3 +144,51 @@
   </script>
 </body>
 </html>
+const button = document.createElement('button');
+button.textContent = 'Restaurant ansehen';
+button.addEventListener('click', () => {
+  alert('Die Speisekarte kommt als Nächstes!');
+});const button = document.createElement('button');
+button.textContent = 'Restaurant ansehen';
+
+button.addEventListener('click', async () => {
+  button.disabled = true;
+  button.textContent = 'Speisekarte wird geladen ...';
+
+  const { data, error } = await db
+    .from('speisekarten')
+    .select('artikelname, preis, kategorie, beschreibung, preis_ab')
+    .eq('restaurant_id', restaurant.id)
+    .eq('verfuegbar', true)
+    .order('kategorie')
+    .order('artikelname');
+
+  button.disabled = false;
+  button.textContent = 'Restaurant ansehen';
+
+  if (error) {
+    console.error(error);
+    alert('Die Speisekarte konnte nicht geladen werden.');
+    return;
+  }
+
+  const alteKarte = karte.querySelector('.speisekarte');
+  if (alteKarte) alteKarte.remove();
+
+  const speisekarte = document.createElement('div');
+  speisekarte.className = 'speisekarte';
+
+  if (!data || data.length === 0) {
+    speisekarte.textContent = 'Keine Speiseartikel gefunden.';
+  } else {
+    data.forEach(item => {
+      const zeile = document.createElement('p');
+      const preis = Number(item.preis).toFixed(2).replace('.', ',');
+      zeile.textContent =
+        `${item.artikelname} – ${item.preis_ab ? 'ab ' : ''}${preis} €`;
+      speisekarte.appendChild(zeile);
+    });
+  }
+
+  karte.appendChild(speisekarte);
+});
