@@ -141,3 +141,195 @@
   </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Today's Delivery</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #101512;
+      color: white;
+    }
+    header {
+      padding: 22px 8%;
+      background: #090e0b;
+      border-bottom: 1px solid #263b30;
+    }
+    header h1 { color: #39d982; margin: 0; }
+    .hero {
+      text-align: center;
+      padding: 65px 20px 35px;
+    }
+    .hero h2 { font-size: 38px; }
+    .hero p { color: #b7c8be; }
+    .search {
+      display: flex;
+      gap: 10px;
+      max-width: 550px;
+      margin: 25px auto;
+    }
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 15px;
+      border-radius: 8px;
+      border: 0;
+      font-size: 16px;
+    }
+    button {
+      background: #39d982;
+      color: #07140c;
+      border: 0;
+      border-radius: 8px;
+      padding: 14px 20px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .restaurants {
+      max-width: 1000px;
+      margin: auto;
+      padding: 20px;
+    }
+    #restaurantListe {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .restaurant {
+      background: #18221c;
+      border: 1px solid #2b4033;
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .restaurant h3 { margin-top: 0; color: #39d982; }
+    .restaurant p { color: #b7c8be; }
+    .restaurant button { width: 100%; margin-top: 10px; }
+    .info {
+      text-align: center;
+      padding: 40px 20px;
+      color: #b7c8be;
+    }
+    footer {
+      text-align: center;
+      padding: 22px;
+      color: #84958b;
+      border-top: 1px solid #263b30;
+    }
+    @media (max-width: 600px) {
+      .hero h2 { font-size: 30px; }
+      .search { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Today's Delivery</h1>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h2>Dein Essen. Deine Wahl.</h2>
+      <p>Entdecke Restaurants in deiner Nähe.</p>
+      <div class="search">
+        <input id="suche" type="text"
+          placeholder="Stadt oder Restaurant eingeben">
+        <button onclick="restaurantSuchen()">Suchen</button>
+      </div>
+    </section>
+
+    <section class="restaurants">
+      <h2>Restaurants entdecken</h2>
+      <p id="status">Restaurants werden geladen ...</p>
+      <div id="restaurantListe"></div>
+    </section>
+
+    <section class="info">
+      <h3>Willkommen bei Today's Delivery</h3>
+      <p>Bestelle direkt bei deinen Lieblingsrestaurants.</p>
+    </section>
+  </main>
+
+  <footer>© 2026 Today's Delivery</footer>
+
+  <script>
+    const SUPABASE_URL = 'https://jixaweqwpftandbqtpxf.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_th-B1pPaF8_ppzeTIfAUqA_YqsbjJ4Z';
+
+    const db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    let restaurants = [];
+
+    async function restaurantsLaden() {
+      const status = document.getElementById('status');
+
+      const { data, error } = await db
+        .from('restaurants')
+        .select('id, name, adresse')
+        .eq('aktiv', true)
+        .order('name');
+
+      if (error) {
+        status.textContent =
+          'Restaurants konnten nicht geladen werden. Bitte später erneut versuchen.';
+        console.error(error);
+        return;
+      }
+
+      restaurants = data || [];
+      anzeigen(restaurants);
+
+      status.textContent = restaurants.length
+        ? ''
+        : 'Momentan sind noch keine aktiven Restaurants verfügbar.';
+    }
+
+    function anzeigen(liste) {
+      const container = document.getElementById('restaurantListe');
+      container.innerHTML = '';
+
+      liste.forEach(restaurant => {
+        const karte = document.createElement('article');
+        karte.className = 'restaurant';
+
+        const titel = document.createElement('h3');
+        titel.textContent = restaurant.name;
+
+        const adresse = document.createElement('p');
+        adresse.textContent = restaurant.adresse || 'Adresse folgt';
+
+        const button = document.createElement('button');
+        button.textContent = 'Restaurant ansehen';
+        button.addEventListener('click', () => {
+          alert('Die Speisekarte kommt als Nächstes!');
+        });
+
+        karte.append(titel, adresse, button);
+        container.appendChild(karte);
+      });
+    }
+
+    function restaurantSuchen() {
+      const suchtext = document
+        .getElementById('suche').value.toLowerCase().trim();
+
+      const gefiltert = restaurants.filter(r =>
+        (r.name || '').toLowerCase().includes(suchtext) ||
+        (r.adresse || '').toLowerCase().includes(suchtext)
+      );
+
+      anzeigen(gefiltert);
+    }
+
+    restaurantsLaden();
+  </script>
+</body>
+</html>
