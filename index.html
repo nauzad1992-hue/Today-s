@@ -320,3 +320,587 @@
   </script>
 </body>
 </html>
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Today's Delivery – Essen bestellen</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #101512;
+      color: #fff;
+    }
+
+    header {
+      padding: 20px 7%;
+      background: #090e0b;
+      border-bottom: 1px solid #263b30;
+    }
+
+    header h1 {
+      margin: 0;
+      color: #39d982;
+      font-size: 27px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 55px 20px;
+    }
+
+    .hero h2 { font-size: 36px; }
+
+    .hero p { color: #b7c8be; }
+
+    .search {
+      display: flex;
+      gap: 10px;
+      max-width: 550px;
+      margin: 25px auto;
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid #34483c;
+      font-size: 16px;
+    }
+
+    button {
+      background: #39d982;
+      color: #07140c;
+      border: 0;
+      border-radius: 8px;
+      padding: 13px 18px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .restaurants {
+      max-width: 1100px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    .restaurant-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 22px;
+    }
+
+    .restaurant {
+      overflow: hidden;
+      background: #18221c;
+      border: 1px solid #2b4033;
+      border-radius: 15px;
+    }
+
+    .restaurant img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .restaurant-content { padding: 20px; }
+
+    .restaurant-content p { color: #b7c8be; }
+
+    .restaurant-content button { width: 100%; }
+
+    .restaurant-detail {
+      display: none;
+    }
+
+    .back {
+      margin: 20px 7%;
+      background: #263b30;
+      color: white;
+    }
+
+    .restaurant-hero {
+      min-height: 390px;
+      padding: 35px 7%;
+      display: flex;
+      align-items: flex-end;
+      background:
+        linear-gradient(to top, rgba(0,0,0,.92), rgba(0,0,0,.05)),
+        url('https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=1600')
+        center/cover;
+    }
+
+    .restaurant-hero-content {
+      max-width: 800px;
+    }
+
+    .restaurant-hero h2 {
+      font-size: 42px;
+      margin: 0 0 10px;
+    }
+
+    .restaurant-hero p {
+      color: #eee;
+      font-size: 17px;
+    }
+
+    .menu-open {
+      margin-top: 15px;
+      padding: 16px 25px;
+      font-size: 16px;
+    }
+
+    .menu-area {
+      display: none;
+      max-width: 1100px;
+      margin: 35px auto;
+      padding: 0 20px;
+    }
+
+    .menu-area h2 {
+      color: #39d982;
+    }
+
+    .category-nav {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 12px 0 20px;
+      position: sticky;
+      top: 0;
+      background: #101512;
+      z-index: 5;
+    }
+
+    .category-nav button {
+      white-space: nowrap;
+      background: #263b30;
+      color: white;
+      border-radius: 22px;
+    }
+
+    .category-nav button:hover {
+      background: #39d982;
+      color: #07140c;
+    }
+
+    .category-section {
+      margin: 30px 0;
+      scroll-margin-top: 75px;
+    }
+
+    .category-section h3 {
+      font-size: 23px;
+      color: #39d982;
+      border-bottom: 1px solid #34483c;
+      padding-bottom: 12px;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .food-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      background: #18221c;
+      border: 1px solid #2b4033;
+      border-radius: 12px;
+      padding: 17px;
+    }
+
+    .food-info {
+      min-width: 0;
+    }
+
+    .food-info strong {
+      display: block;
+      margin-bottom: 7px;
+      line-height: 1.4;
+    }
+
+    .food-info p {
+      color: #aebdb3;
+      font-size: 13px;
+      margin: 0;
+    }
+
+    .food-price {
+      color: #39d982;
+      font-weight: bold;
+      white-space: nowrap;
+      margin-top: 8px;
+    }
+
+    .add-button {
+      min-width: 42px;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      font-size: 24px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .basket-info {
+      position: fixed;
+      bottom: 15px;
+      right: 15px;
+      z-index: 10;
+      background: #39d982;
+      color: #07140c;
+      padding: 13px 18px;
+      border-radius: 30px;
+      font-weight: bold;
+      display: none;
+      box-shadow: 0 4px 20px #0008;
+    }
+
+    .info {
+      text-align: center;
+      padding: 45px 20px;
+      color: #b7c8be;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #84958b;
+      border-top: 1px solid #263b30;
+    }
+
+    @media (max-width: 600px) {
+      .hero h2 { font-size: 29px; }
+      .search { flex-direction: column; }
+      .restaurant-hero { min-height: 310px; }
+      .restaurant-hero h2 { font-size: 32px; }
+      .food-card { padding: 13px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>Today's Delivery</h1>
+</header>
+
+<main>
+
+  <section id="startseite">
+    <section class="hero">
+      <h2>Dein Essen. Deine Wahl.</h2>
+      <p>Entdecke Restaurants in deiner Nähe.</p>
+
+      <div class="search">
+        <input id="suche" type="text"
+          placeholder="Stadt oder Restaurant eingeben">
+        <button onclick="restaurantSuchen()">Suchen</button>
+      </div>
+    </section>
+
+    <section class="restaurants">
+      <h2>Restaurants entdecken</h2>
+      <div id="restaurantListe" class="restaurant-list">
+        Restaurants werden geladen ...
+      </div>
+    </section>
+  </section>
+
+  <section id="restaurantSeite" class="restaurant-detail">
+    <button class="back" onclick="zurueck()">← Restaurants</button>
+
+    <div class="restaurant-hero">
+      <div class="restaurant-hero-content">
+        <h2 id="restaurantName">HI DÖNER</h2>
+        <p id="restaurantAdresse"></p>
+        <button class="menu-open" onclick="speisekarteOeffnen()">
+          Speisekarte ansehen
+        </button>
+      </div>
+    </div>
+
+    <section id="menuArea" class="menu-area">
+      <h2>Unsere Speisekarte</h2>
+      <p id="warenkorbText" style="color:#b7c8be">
+        Wähle deine Lieblingsgerichte.
+      </p>
+
+      <nav id="categoryNav" class="category-nav"></nav>
+      <div id="menuContent"></div>
+    </section>
+  </section>
+
+  <div id="basketInfo" class="basket-info">
+    Im Warenkorb: 0 Artikel
+  </div>
+
+  <section class="info">
+    <h3>Willkommen bei Today's Delivery</h3>
+    <p>Bestelle direkt bei deinen Lieblingsrestaurants.</p>
+  </section>
+
+</main>
+
+<footer>© 2026 Today's Delivery</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+  const SUPABASE_URL =
+    'https://jixaweqwpftandbqtpxf.supabase.co';
+
+  const SUPABASE_KEY =
+    'sb_publishable_th-B1pPaF8_ppzeTIfAUqA_YqsbjJ4Z';
+
+  const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  const liste = document.getElementById('restaurantListe');
+
+  let aktuellesRestaurant = null;
+  let warenkorbAnzahl = 0;
+  let speisekarteGeladen = false;
+
+  async function restaurantsLaden() {
+    const { data, error } = await db
+      .from('restaurants')
+      .select('id, name, adresse')
+      .eq('aktiv', true);
+
+    if (error) {
+      console.error(error);
+      liste.textContent = 'Restaurants konnten nicht geladen werden.';
+      return;
+    }
+
+    liste.replaceChildren();
+
+    if (!data || data.length === 0) {
+      liste.textContent = 'Keine Restaurants gefunden.';
+      return;
+    }
+
+    data.forEach(restaurant => {
+      const karte = document.createElement('article');
+      karte.className = 'restaurant';
+
+      const bild = document.createElement('img');
+      bild.src =
+        'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=900';
+      bild.alt = 'Leckeres Dönergericht';
+
+      const inhalt = document.createElement('div');
+      inhalt.className = 'restaurant-content';
+
+      const name = document.createElement('h3');
+      name.textContent = restaurant.name;
+
+      const adresse = document.createElement('p');
+      adresse.textContent = restaurant.adresse || '';
+
+      const button = document.createElement('button');
+      button.textContent = 'Restaurant ansehen';
+
+      button.addEventListener('click', () => {
+        restaurantOeffnen(restaurant);
+      });
+
+      inhalt.append(name, adresse, button);
+      karte.append(bild, inhalt);
+      liste.appendChild(karte);
+    });
+  }
+
+  function restaurantOeffnen(restaurant) {
+    aktuellesRestaurant = restaurant;
+    speisekarteGeladen = false;
+
+    document.getElementById('startseite').style.display = 'none';
+    document.getElementById('restaurantSeite').style.display = 'block';
+
+    document.getElementById('restaurantName').textContent =
+      restaurant.name;
+
+    document.getElementById('restaurantAdresse').textContent =
+      restaurant.adresse || '';
+
+    document.getElementById('menuArea').style.display = 'none';
+    document.getElementById('menuContent').replaceChildren();
+    document.getElementById('categoryNav').replaceChildren();
+
+    window.scrollTo(0, 0);
+  }
+
+  function zurueck() {
+    document.getElementById('restaurantSeite').style.display = 'none';
+    document.getElementById('startseite').style.display = 'block';
+    window.scrollTo(0, 0);
+  }
+
+  async function speisekarteOeffnen() {
+    const menuArea = document.getElementById('menuArea');
+
+    menuArea.style.display = 'block';
+
+    if (speisekarteGeladen) {
+      menuArea.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+
+    const nav = document.getElementById('categoryNav');
+    const inhalt = document.getElementById('menuContent');
+
+    nav.textContent = 'Kategorien werden geladen ...';
+    inhalt.textContent = 'Speisekarte wird geladen ...';
+
+    const { data: artikel, error } = await db
+      .from('speisekarten')
+      .select('artikelname, preis, kategorie, beschreibung, preis_ab')
+      .eq('restaurant_id', aktuellesRestaurant.id)
+      .eq('verfuegbar', true)
+      .order('kategorie')
+      .order('artikelname');
+
+    if (error) {
+      console.error(error);
+      nav.textContent = '';
+      inhalt.textContent = 'Die Speisekarte konnte nicht geladen werden.';
+      return;
+    }
+
+    if (!artikel || artikel.length === 0) {
+      nav.textContent = '';
+      inhalt.textContent = 'Keine Speiseartikel gefunden.';
+      return;
+    }
+
+    nav.replaceChildren();
+    inhalt.replaceChildren();
+
+    const gruppen = new Map();
+
+    artikel.forEach(item => {
+      const kategorie = item.kategorie || 'Weitere Gerichte';
+
+      if (!gruppen.has(kategorie)) {
+        gruppen.set(kategorie, []);
+      }
+
+      gruppen.get(kategorie).push(item);
+    });
+
+    let nummer = 0;
+
+    gruppen.forEach((items, kategorie) => {
+      const id = 'kategorie-' + nummer++;
+
+      const navButton = document.createElement('button');
+      navButton.textContent = kategorie;
+
+      navButton.addEventListener('click', () => {
+        document.getElementById(id).scrollIntoView({
+          behavior: 'smooth'
+        });
+      });
+
+      nav.appendChild(navButton);
+
+      const abschnitt = document.createElement('section');
+      abschnitt.className = 'category-section';
+      abschnitt.id = id;
+
+      const titel = document.createElement('h3');
+      titel.textContent = kategorie;
+
+      const grid = document.createElement('div');
+      grid.className = 'menu-grid';
+
+      items.forEach(item => {
+        const karte = document.createElement('article');
+        karte.className = 'food-card';
+
+        const info = document.createElement('div');
+        info.className = 'food-info';
+
+        const name = document.createElement('strong');
+        name.textContent = item.artikelname;
+
+        const beschreibung = document.createElement('p');
+        beschreibung.textContent = item.beschreibung || '';
+
+        const preis = document.createElement('div');
+        preis.className = 'food-price';
+        preis.textContent =
+          (item.preis_ab ? 'ab ' : '') +
+          Number(item.preis).toFixed(2).replace('.', ',') +
+          ' €';
+
+        const add = document.createElement('button');
+        add.className = 'add-button';
+        add.textContent = '+';
+        add.title = 'Zum Warenkorb hinzufügen';
+
+        add.addEventListener('click', () => {
+          warenkorbAnzahl++;
+          warenkorbAktualisieren();
+        });
+
+        info.append(name, beschreibung, preis);
+        karte.append(info, add);
+        grid.appendChild(karte);
+      });
+
+      abschnitt.append(titel, grid);
+      inhalt.appendChild(abschnitt);
+    });
+
+    speisekarteGeladen = true;
+    menuArea.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function warenkorbAktualisieren() {
+    const info = document.getElementById('basketInfo');
+
+    info.style.display = 'block';
+    info.textContent =
+      'Im Warenkorb: ' + warenkorbAnzahl + ' Artikel';
+  }
+
+  function restaurantSuchen() {
+    const suchtext = document
+      .getElementById('suche')
+      .value.toLowerCase().trim();
+
+    document.querySelectorAll('.restaurant').forEach(karte => {
+      karte.style.display =
+        karte.textContent.toLowerCase().includes(suchtext)
+          ? ''
+          : 'none';
+    });
+  }
+
+  restaurantsLaden();
+</script>
+
+</body>
+</html>
