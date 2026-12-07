@@ -34,7 +34,6 @@
     }
 
     .hero h2 { font-size: 36px; }
-
     .hero p { color: #c5c5c5; }
 
     .search {
@@ -44,15 +43,20 @@
       margin: 25px auto;
     }
 
-    input {
-      flex: 1;
+    input[type="text"],
+    input[type="tel"] {
+      width: 100%;
       min-width: 0;
-      padding: 15px;
+      padding: 14px;
       border-radius: 8px;
-      border: 1px solid #444;
+      border: 1px solid #ccc;
       background: #fff;
       color: #111;
       font-size: 16px;
+    }
+
+    .search input {
+      flex: 1;
     }
 
     button {
@@ -98,9 +102,7 @@
     }
 
     .restaurant-content { padding: 20px; }
-
     .restaurant-content p { color: #555; }
-
     .restaurant-content button { width: 100%; }
 
     .restaurant-detail { display: none; }
@@ -264,7 +266,7 @@
       color: #111;
       width: 100%;
       max-width: 520px;
-      max-height: 85vh;
+      max-height: 90vh;
       overflow-y: auto;
       border-radius: 16px;
       padding: 22px;
@@ -340,6 +342,46 @@
       margin-top: 12px;
     }
 
+    .checkout-form {
+      border-top: 1px solid #ddd;
+      padding-top: 10px;
+    }
+
+    .checkout-form h3 {
+      font-size: 17px;
+      margin: 20px 0 12px;
+    }
+
+    .choice {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      margin: 8px 0;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      cursor: pointer;
+      color: #222;
+    }
+
+    .choice input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      flex: 0 0 18px;
+      accent-color: #16884c;
+    }
+
+    .address-fields {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .address-fields[hidden] {
+      display: none;
+    }
+
     .checkout-note {
       background: #f1f1f1;
       color: #555;
@@ -347,6 +389,7 @@
       border-radius: 8px;
       font-size: 13px;
       line-height: 1.5;
+      margin-top: 18px;
     }
 
     .info {
@@ -446,9 +489,61 @@
         <span id="basketTotal">0,00 €</span>
       </div>
 
-      <div class="checkout-note">
-        Der Warenkorb ist bereits funktionsfähig.
-        Bestellabschluss und Bezahlung werden im nächsten Schritt eingebaut.
+      <div class="checkout-form">
+        <h3>Wie möchtest du dein Essen bekommen?</h3>
+
+        <label class="choice">
+          <input type="radio" name="lieferart"
+            value="Lieferung" checked>
+          Lieferung nach Hause
+        </label>
+
+        <label class="choice">
+          <input type="radio" name="lieferart"
+            value="Abholung">
+          Selbstabholung im Restaurant
+        </label>
+
+        <div id="lieferadresse" class="address-fields">
+          <h3>Deine Lieferadresse</h3>
+
+          <input id="kundenName" type="text"
+            placeholder="Vor- und Nachname">
+
+          <input id="kundenTelefon" type="tel"
+            placeholder="Telefonnummer">
+
+          <input id="kundenStrasse" type="text"
+            placeholder="Straße">
+
+          <input id="kundenHausnummer" type="text"
+            placeholder="Hausnummer">
+
+          <input id="kundenPlz" type="text"
+            placeholder="Postleitzahl">
+
+          <input id="kundenStadt" type="text"
+            placeholder="Stadt">
+        </div>
+
+        <h3>Wie möchtest du bezahlen?</h3>
+
+        <label class="choice">
+          <input type="radio" name="zahlung"
+            value="Barzahlung" checked>
+          Barzahlung
+        </label>
+
+        <label class="choice">
+          <input type="radio" name="zahlung"
+            value="Kartenzahlung">
+          Kartenzahlung vor Ort
+        </label>
+
+        <p class="checkout-note">
+          Die Auswahl wird hier vorbereitet. Das Absenden der Bestellung
+          und die Online-Zahlung werden später sicher verbunden.
+        </p>
       </div>
     </section>
   </div>
@@ -485,6 +580,27 @@
   function euro(betrag) {
     return Number(betrag).toFixed(2).replace('.', ',') + ' €';
   }
+
+  function lieferartAktualisieren() {
+    const lieferart = document.querySelector(
+      'input[name="lieferart"]:checked'
+    ).value;
+
+    const adresse = document.getElementById('lieferadresse');
+    const lieferung = lieferart === 'Lieferung';
+
+    adresse.hidden = !lieferung;
+
+    adresse.querySelectorAll('input').forEach(input => {
+      input.required = lieferung;
+    });
+  }
+
+  document.querySelectorAll('input[name="lieferart"]').forEach(input => {
+    input.addEventListener('change', lieferartAktualisieren);
+  });
+
+  lieferartAktualisieren();
 
   async function restaurantsLaden() {
     const { data, error } = await db
@@ -817,6 +933,7 @@
 
   function warenkorbOeffnen() {
     warenkorbAnzeigen();
+    lieferartAktualisieren();
     document.getElementById('basketOverlay').style.display = 'flex';
   }
 
