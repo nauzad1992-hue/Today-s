@@ -5,41 +5,56 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Today's Delivery – Essen bestellen</title>
+
   <style>
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       font-family: Arial, sans-serif;
-      background: #101512;
+      background: #101010;
       color: #fff;
     }
+
     header {
       padding: 20px 7%;
-      background: #090e0b;
-      border-bottom: 1px solid #263b30;
+      background: #050505;
+      border-bottom: 1px solid #292929;
     }
+
     header h1 {
       margin: 0;
       color: #39d982;
       font-size: 27px;
     }
-    .hero { text-align: center; padding: 55px 20px; }
+
+    .hero {
+      text-align: center;
+      padding: 55px 20px;
+    }
+
     .hero h2 { font-size: 36px; }
-    .hero p { color: #b7c8be; }
+
+    .hero p { color: #c5c5c5; }
+
     .search {
       display: flex;
       gap: 10px;
       max-width: 550px;
       margin: 25px auto;
     }
+
     input {
       flex: 1;
       min-width: 0;
       padding: 15px;
       border-radius: 8px;
-      border: 1px solid #34483c;
+      border: 1px solid #444;
+      background: #fff;
+      color: #111;
       font-size: 16px;
     }
+
     button {
       background: #39d982;
       color: #07140c;
@@ -49,38 +64,53 @@
       font-weight: bold;
       cursor: pointer;
     }
-    button:disabled { opacity: .6; cursor: wait; }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
     .restaurants {
       max-width: 1100px;
       margin: auto;
       padding: 20px;
     }
+
     .restaurant-list {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 22px;
     }
+
     .restaurant {
       overflow: hidden;
-      background: #18221c;
-      border: 1px solid #2b4033;
+      background: #fff;
+      color: #111;
+      border: 1px solid #ddd;
       border-radius: 15px;
     }
+
     .restaurant img {
       width: 100%;
       height: 210px;
       object-fit: cover;
       display: block;
     }
+
     .restaurant-content { padding: 20px; }
-    .restaurant-content p { color: #b7c8be; }
+
+    .restaurant-content p { color: #555; }
+
     .restaurant-content button { width: 100%; }
+
     .restaurant-detail { display: none; }
+
     .back {
       margin: 20px 7%;
-      background: #263b30;
+      background: #292929;
       color: white;
     }
+
     .restaurant-hero {
       min-height: 390px;
       padding: 35px 7%;
@@ -91,24 +121,34 @@
         url('https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=1600')
         center/cover;
     }
+
     .restaurant-hero-content { max-width: 800px; }
+
     .restaurant-hero h2 {
       font-size: 42px;
       margin: 0 0 10px;
     }
-    .restaurant-hero p { color: #eee; font-size: 17px; }
+
+    .restaurant-hero p {
+      color: #eee;
+      font-size: 17px;
+    }
+
     .menu-open {
       margin-top: 15px;
       padding: 16px 25px;
       font-size: 16px;
     }
+
     .menu-area {
       display: none;
       max-width: 1100px;
       margin: 35px auto;
       padding: 0 20px;
     }
-    .menu-area h2 { color: #39d982; }
+
+    .menu-area h2 { color: #fff; }
+
     .category-nav {
       display: flex;
       gap: 10px;
@@ -116,61 +156,73 @@
       padding: 12px 0 20px;
       position: sticky;
       top: 0;
-      background: #101512;
+      background: #101010;
       z-index: 5;
     }
+
     .category-nav button {
       white-space: nowrap;
-      background: #263b30;
+      background: #292929;
       color: white;
       border-radius: 22px;
     }
+
     .category-nav button:hover {
       background: #39d982;
       color: #07140c;
     }
+
     .category-section {
       margin: 30px 0;
       scroll-margin-top: 75px;
     }
+
     .category-section h3 {
       font-size: 23px;
       color: #39d982;
-      border-bottom: 1px solid #34483c;
+      border-bottom: 1px solid #444;
       padding-bottom: 12px;
     }
+
     .menu-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 14px;
     }
+
     .food-card {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 15px;
-      background: #18221c;
-      border: 1px solid #2b4033;
+      background: #fff;
+      color: #111;
+      border: 1px solid #ddd;
       border-radius: 12px;
       padding: 17px;
     }
+
     .food-info { min-width: 0; }
+
     .food-info strong {
       display: block;
       margin-bottom: 7px;
       line-height: 1.4;
     }
+
     .food-info p {
-      color: #aebdb3;
+      color: #555;
       font-size: 13px;
       margin: 0;
     }
+
     .food-price {
-      color: #39d982;
+      color: #16884c;
       font-weight: bold;
       white-space: nowrap;
       margin-top: 8px;
     }
+
     .add-button {
       min-width: 42px;
       width: 42px;
@@ -180,39 +232,147 @@
       border-radius: 50%;
       flex-shrink: 0;
     }
+
     .basket-info {
       position: fixed;
       bottom: 15px;
       right: 15px;
-      z-index: 10;
+      z-index: 20;
       background: #39d982;
       color: #07140c;
-      padding: 13px 18px;
+      padding: 14px 20px;
       border-radius: 30px;
       font-weight: bold;
       display: none;
       box-shadow: 0 4px 20px #0008;
+      cursor: pointer;
     }
+
+    .basket-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.75);
+      z-index: 30;
+      align-items: center;
+      justify-content: center;
+      padding: 15px;
+    }
+
+    .basket-panel {
+      background: #fff;
+      color: #111;
+      width: 100%;
+      max-width: 520px;
+      max-height: 85vh;
+      overflow-y: auto;
+      border-radius: 16px;
+      padding: 22px;
+    }
+
+    .basket-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 12px;
+    }
+
+    .basket-header h2 { margin: 0; }
+
+    .close-basket {
+      background: #292929;
+      color: #fff;
+      padding: 9px 13px;
+    }
+
+    .basket-empty {
+      color: #666;
+      padding: 25px 0;
+      text-align: center;
+    }
+
+    .basket-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 0;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .basket-item-info { flex: 1; }
+
+    .basket-item-info strong {
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .basket-item-info small { color: #555; }
+
+    .quantity-controls {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .quantity-controls button {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 50%;
+    }
+
+    .remove-button {
+      background: #eee;
+      color: #a00000;
+      margin-left: 5px;
+    }
+
+    .basket-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 20px;
+      font-weight: bold;
+      padding: 20px 0;
+      border-top: 1px solid #ddd;
+      margin-top: 12px;
+    }
+
+    .checkout-note {
+      background: #f1f1f1;
+      color: #555;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
     .info {
       text-align: center;
       padding: 45px 20px;
-      color: #b7c8be;
+      color: #c5c5c5;
     }
+
     footer {
       text-align: center;
       padding: 25px;
-      color: #84958b;
-      border-top: 1px solid #263b30;
+      color: #888;
+      border-top: 1px solid #292929;
     }
+
     @media (max-width: 600px) {
       .hero h2 { font-size: 29px; }
       .search { flex-direction: column; }
       .restaurant-hero { min-height: 310px; }
       .restaurant-hero h2 { font-size: 32px; }
       .food-card { padding: 13px; }
+      .basket-panel { padding: 16px; }
     }
   </style>
 </head>
+
 <body>
 
 <header>
@@ -220,16 +380,19 @@
 </header>
 
 <main>
+
   <section id="startseite">
     <section class="hero">
       <h2>Dein Essen. Deine Wahl.</h2>
       <p>Entdecke Restaurants in deiner Nähe.</p>
+
       <div class="search">
         <input id="suche" type="text"
           placeholder="Stadt oder Restaurant eingeben">
         <button onclick="restaurantSuchen()">Suchen</button>
       </div>
     </section>
+
     <section class="restaurants">
       <h2>Restaurants entdecken</h2>
       <div id="restaurantListe" class="restaurant-list">
@@ -240,6 +403,7 @@
 
   <section id="restaurantSeite" class="restaurant-detail">
     <button class="back" onclick="zurueck()">← Restaurants</button>
+
     <div class="restaurant-hero">
       <div class="restaurant-hero-content">
         <h2 id="restaurantName">HI DÖNER</h2>
@@ -249,28 +413,57 @@
         </button>
       </div>
     </div>
+
     <section id="menuArea" class="menu-area">
       <h2>Unsere Speisekarte</h2>
-      <p id="warenkorbText" style="color:#b7c8be">
+      <p id="warenkorbText" style="color:#c5c5c5">
         Wähle deine Lieblingsgerichte.
       </p>
+
       <nav id="categoryNav" class="category-nav"></nav>
       <div id="menuContent"></div>
     </section>
   </section>
 
-  <div id="basketInfo" class="basket-info">
-    Im Warenkorb: 0 Artikel
+  <div id="basketInfo" class="basket-info" onclick="warenkorbOeffnen()">
+    Warenkorb: 0 Artikel
   </div>
+
+  <div id="basketOverlay" class="basket-overlay"
+       onclick="overlaySchliessen(event)">
+    <section class="basket-panel">
+      <div class="basket-header">
+        <h2>Dein Warenkorb</h2>
+        <button class="close-basket" onclick="warenkorbSchliessen()">
+          Schließen
+        </button>
+      </div>
+
+      <div id="basketItems"></div>
+
+      <div class="basket-total">
+        <span>Gesamt</span>
+        <span id="basketTotal">0,00 €</span>
+      </div>
+
+      <div class="checkout-note">
+        Der Warenkorb ist bereits funktionsfähig.
+        Bestellabschluss und Bezahlung werden im nächsten Schritt eingebaut.
+      </div>
+    </section>
+  </div>
+
   <section class="info">
     <h3>Willkommen bei Today's Delivery</h3>
     <p>Bestelle direkt bei deinen Lieblingsrestaurants.</p>
   </section>
+
 </main>
 
 <footer>© 2026 Today's Delivery</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
   const SUPABASE_URL =
     'https://jixaweqwpftandbqtpxf.supabase.co';
@@ -286,8 +479,12 @@
   const liste = document.getElementById('restaurantListe');
 
   let aktuellesRestaurant = null;
-  let warenkorbAnzahl = 0;
   let speisekarteGeladen = false;
+  let warenkorb = {};
+
+  function euro(betrag) {
+    return Number(betrag).toFixed(2).replace('.', ',') + ' €';
+  }
 
   async function restaurantsLaden() {
     const { data, error } = await db
@@ -340,6 +537,19 @@
   }
 
   function restaurantOeffnen(restaurant) {
+    if (aktuellesRestaurant &&
+        aktuellesRestaurant.id !== restaurant.id &&
+        Object.keys(warenkorb).length > 0) {
+      const bestaetigt = confirm(
+        'Beim Wechsel zum anderen Restaurant wird der Warenkorb geleert. Fortfahren?'
+      );
+
+      if (!bestaetigt) return;
+
+      warenkorb = {};
+      warenkorbAktualisieren();
+    }
+
     aktuellesRestaurant = restaurant;
     speisekarteGeladen = false;
 
@@ -367,6 +577,7 @@
 
   async function speisekarteOeffnen() {
     const menuArea = document.getElementById('menuArea');
+
     menuArea.style.display = 'block';
 
     if (speisekarteGeladen) {
@@ -382,7 +593,7 @@
 
     const { data: artikel, error } = await db
       .from('speisekarten')
-      .select('artikelname, preis, kategorie, beschreibung, preis_ab')
+      .select('id, artikelname, preis, kategorie, beschreibung, preis_ab')
       .eq('restaurant_id', aktuellesRestaurant.id)
       .eq('verfuegbar', true)
       .order('kategorie')
@@ -408,7 +619,11 @@
 
     artikel.forEach(item => {
       const kategorie = item.kategorie || 'Weitere Gerichte';
-      if (!gruppen.has(kategorie)) gruppen.set(kategorie, []);
+
+      if (!gruppen.has(kategorie)) {
+        gruppen.set(kategorie, []);
+      }
+
       gruppen.get(kategorie).push(item);
     });
 
@@ -419,11 +634,13 @@
 
       const navButton = document.createElement('button');
       navButton.textContent = kategorie;
+
       navButton.addEventListener('click', () => {
         document.getElementById(id).scrollIntoView({
           behavior: 'smooth'
         });
       });
+
       nav.appendChild(navButton);
 
       const abschnitt = document.createElement('section');
@@ -453,8 +670,7 @@
         preis.className = 'food-price';
         preis.textContent =
           (item.preis_ab ? 'ab ' : '') +
-          Number(item.preis).toFixed(2).replace('.', ',') +
-          ' €';
+          euro(item.preis);
 
         const add = document.createElement('button');
         add.className = 'add-button';
@@ -462,8 +678,7 @@
         add.title = 'Zum Warenkorb hinzufügen';
 
         add.addEventListener('click', () => {
-          warenkorbAnzahl++;
-          warenkorbAktualisieren();
+          artikelHinzufuegen(item);
         });
 
         info.append(name, beschreibung, preis);
@@ -479,11 +694,140 @@
     menuArea.scrollIntoView({ behavior: 'smooth' });
   }
 
+  function artikelHinzufuegen(item) {
+    const id = String(item.id);
+
+    if (!warenkorb[id]) {
+      warenkorb[id] = {
+        id: id,
+        name: item.artikelname,
+        preis: Number(item.preis),
+        menge: 0
+      };
+    }
+
+    warenkorb[id].menge++;
+    warenkorbAktualisieren();
+  }
+
+  function mengeAendern(id, aenderung) {
+    if (!warenkorb[id]) return;
+
+    warenkorb[id].menge += aenderung;
+
+    if (warenkorb[id].menge <= 0) {
+      delete warenkorb[id];
+    }
+
+    warenkorbAktualisieren();
+  }
+
+  function artikelEntfernen(id) {
+    delete warenkorb[id];
+    warenkorbAktualisieren();
+  }
+
   function warenkorbAktualisieren() {
     const info = document.getElementById('basketInfo');
-    info.style.display = 'block';
-    info.textContent =
-      'Im Warenkorb: ' + warenkorbAnzahl + ' Artikel';
+    const items = Object.values(warenkorb);
+
+    const anzahl = items.reduce(
+      (summe, item) => summe + item.menge, 0
+    );
+
+    const gesamt = items.reduce(
+      (summe, item) => summe + item.preis * item.menge, 0
+    );
+
+    info.style.display = anzahl > 0 ? 'block' : 'none';
+    info.textContent = 'Warenkorb: ' + anzahl + ' Artikel · ' + euro(gesamt);
+
+    warenkorbAnzeigen();
+  }
+
+  function warenkorbAnzeigen() {
+    const bereich = document.getElementById('basketItems');
+    const total = document.getElementById('basketTotal');
+
+    bereich.replaceChildren();
+
+    const items = Object.values(warenkorb);
+
+    if (items.length === 0) {
+      const leer = document.createElement('p');
+      leer.className = 'basket-empty';
+      leer.textContent = 'Dein Warenkorb ist noch leer.';
+      bereich.appendChild(leer);
+      total.textContent = euro(0);
+      return;
+    }
+
+    let gesamt = 0;
+
+    items.forEach(item => {
+      gesamt += item.preis * item.menge;
+
+      const zeile = document.createElement('div');
+      zeile.className = 'basket-item';
+
+      const info = document.createElement('div');
+      info.className = 'basket-item-info';
+
+      const name = document.createElement('strong');
+      name.textContent = item.name;
+
+      const preis = document.createElement('small');
+      preis.textContent = euro(item.preis) + ' pro Stück';
+
+      info.append(name, preis);
+
+      const steuerung = document.createElement('div');
+      steuerung.className = 'quantity-controls';
+
+      const minus = document.createElement('button');
+      minus.textContent = '−';
+      minus.addEventListener('click', () => {
+        mengeAendern(item.id, -1);
+      });
+
+      const menge = document.createElement('span');
+      menge.textContent = item.menge;
+
+      const plus = document.createElement('button');
+      plus.textContent = '+';
+      plus.addEventListener('click', () => {
+        mengeAendern(item.id, 1);
+      });
+
+      const entfernen = document.createElement('button');
+      entfernen.className = 'remove-button';
+      entfernen.textContent = '×';
+      entfernen.title = 'Artikel entfernen';
+      entfernen.addEventListener('click', () => {
+        artikelEntfernen(item.id);
+      });
+
+      steuerung.append(minus, menge, plus, entfernen);
+      zeile.append(info, steuerung);
+      bereich.appendChild(zeile);
+    });
+
+    total.textContent = euro(gesamt);
+  }
+
+  function warenkorbOeffnen() {
+    warenkorbAnzeigen();
+    document.getElementById('basketOverlay').style.display = 'flex';
+  }
+
+  function warenkorbSchliessen() {
+    document.getElementById('basketOverlay').style.display = 'none';
+  }
+
+  function overlaySchliessen(event) {
+    if (event.target.id === 'basketOverlay') {
+      warenkorbSchliessen();
+    }
   }
 
   function restaurantSuchen() {
@@ -501,5 +845,6 @@
 
   restaurantsLaden();
 </script>
+
 </body>
 </html>
