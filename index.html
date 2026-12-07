@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -34,6 +33,7 @@
     }
 
     .hero h2 { font-size: 36px; }
+
     .hero p { color: #c5c5c5; }
 
     .search {
@@ -43,20 +43,15 @@
       margin: 25px auto;
     }
 
-    input[type="text"],
-    input[type="tel"] {
-      width: 100%;
+    input {
+      flex: 1;
       min-width: 0;
-      padding: 14px;
+      padding: 15px;
       border-radius: 8px;
-      border: 1px solid #ccc;
+      border: 1px solid #444;
       background: #fff;
       color: #111;
       font-size: 16px;
-    }
-
-    .search input {
-      flex: 1;
     }
 
     button {
@@ -102,7 +97,9 @@
     }
 
     .restaurant-content { padding: 20px; }
+
     .restaurant-content p { color: #555; }
+
     .restaurant-content button { width: 100%; }
 
     .restaurant-detail { display: none; }
@@ -266,7 +263,7 @@
       color: #111;
       width: 100%;
       max-width: 520px;
-      max-height: 90vh;
+      max-height: 85vh;
       overflow-y: auto;
       border-radius: 16px;
       padding: 22px;
@@ -343,54 +340,53 @@
     }
 
     .checkout-form {
+      margin-top: 18px;
+      padding-top: 18px;
       border-top: 1px solid #ddd;
-      padding-top: 10px;
     }
 
-    .checkout-form h3 {
-      font-size: 17px;
-      margin: 20px 0 12px;
+    .checkout-form h3 { margin: 0 0 14px; }
+
+    .checkout-form label {
+      display: block;
+      margin: 12px 0 6px;
+      font-weight: bold;
+      font-size: 14px;
     }
 
-    .choice {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 12px;
-      margin: 8px 0;
-      border: 1px solid #ddd;
+    .checkout-form input,
+    .checkout-form select,
+    .checkout-form textarea {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #ccc;
       border-radius: 8px;
-      cursor: pointer;
-      color: #222;
+      background: #fff;
+      color: #111;
+      font: inherit;
     }
 
-    .choice input[type="radio"] {
-      width: 18px;
-      height: 18px;
-      margin: 0;
-      flex: 0 0 18px;
-      accent-color: #16884c;
+    .checkout-form button {
+      width: 100%;
+      margin-top: 16px;
+      padding: 15px;
     }
 
-    .address-fields {
-      display: grid;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .address-fields[hidden] {
-      display: none;
-    }
-
-    .checkout-note {
-      background: #f1f1f1;
-      color: #555;
-      padding: 12px;
-      border-radius: 8px;
+    .checkout-hinweis {
+      color: #666;
       font-size: 13px;
       line-height: 1.5;
-      margin-top: 18px;
+      margin-top: 10px;
     }
+
+    #bestellStatus {
+      margin-top: 12px;
+      font-weight: bold;
+      line-height: 1.5;
+    }
+
+    #bestellStatus.fehler { color: #b00020; }
+    #bestellStatus.erfolg { color: #16884c; }
 
     .info {
       text-align: center;
@@ -416,9 +412,7 @@
   </style>
 </head>
 
-<body>
-
-<header>
+<body><header>
   <h1>Today's Delivery</h1>
 </header>
 
@@ -489,62 +483,54 @@
         <span id="basketTotal">0,00 €</span>
       </div>
 
-      <div class="checkout-form">
-        <h3>Wie möchtest du dein Essen bekommen?</h3>
+      <form id="checkoutForm" class="checkout-form" onsubmit="bestellungAbsenden(event)">
+        <h3>Deine Kontaktdaten</h3>
 
-        <label class="choice">
-          <input type="radio" name="lieferart"
-            value="Lieferung" checked>
-          Lieferung nach Hause
-        </label>
+        <label for="kundenname">Vor- und Nachname *</label>
+        <input id="kundenname" name="kundenname" type="text"
+          autocomplete="name" required maxlength="120"
+          placeholder="Dein Name">
 
-        <label class="choice">
-          <input type="radio" name="lieferart"
-            value="Abholung">
-          Selbstabholung im Restaurant
-        </label>
+        <label for="kundentelefon">Telefonnummer *</label>
+        <input id="kundentelefon" name="telefon" type="tel"
+          autocomplete="tel" required maxlength="40"
+          placeholder="Deine Telefonnummer">
 
-        <div id="lieferadresse" class="address-fields">
-          <h3>Deine Lieferadresse</h3>
+        <label for="kundenemail">E-Mail-Adresse *</label>
+        <input id="kundenemail" name="email" type="email"
+          autocomplete="email" required maxlength="254"
+          placeholder="name@beispiel.de">
 
-          <input id="kundenName" type="text"
-            placeholder="Vor- und Nachname">
+        <label for="bestellart">Lieferung oder Abholung? *</label>
+        <select id="bestellart" name="bestellart" required
+          onchange="lieferadresseAnzeigen()">
+          <option value="lieferung">Lieferung nach Hause</option>
+          <option value="abholung">Selbstabholung im Restaurant</option>
+        </select>
 
-          <input id="kundenTelefon" type="tel"
-            placeholder="Telefonnummer">
-
-          <input id="kundenStrasse" type="text"
-            placeholder="Straße">
-
-          <input id="kundenHausnummer" type="text"
-            placeholder="Hausnummer">
-
-          <input id="kundenPlz" type="text"
-            placeholder="Postleitzahl">
-
-          <input id="kundenStadt" type="text"
-            placeholder="Stadt">
+        <div id="lieferadresseBereich">
+          <label for="lieferadresse">Lieferadresse *</label>
+          <input id="lieferadresse" name="lieferadresse" type="text"
+            autocomplete="street-address" maxlength="250"
+            placeholder="Straße, Hausnummer, PLZ und Ort">
         </div>
 
-        <h3>Wie möchtest du bezahlen?</h3>
+        <label for="zahlungsart">Wie möchtest du bezahlen? *</label>
+        <select id="zahlungsart" name="zahlungsart" required>
+          <option value="barzahlung">Barzahlung bei Lieferung / Abholung</option>
+          <option value="kartenzahlung_vor_ort">Kartenzahlung vor Ort</option>
+        </select>
 
-        <label class="choice">
-          <input type="radio" name="zahlung"
-            value="Barzahlung" checked>
-          Barzahlung
-        </label>
-
-        <label class="choice">
-          <input type="radio" name="zahlung"
-            value="Kartenzahlung">
-          Kartenzahlung vor Ort
-        </label>
-
-        <p class="checkout-note">
-          Die Auswahl wird hier vorbereitet. Das Absenden der Bestellung
-          und die Online-Zahlung werden später sicher verbunden.
+        <p class="checkout-hinweis">
+          Online-Zahlung ist derzeit noch nicht verfügbar.
+          Du bezahlst direkt bei Lieferung oder Abholung.
         </p>
-      </div>
+
+        <button id="bestellButton" type="submit">
+          Bestellung verbindlich absenden
+        </button>
+        <p id="bestellStatus" role="status" aria-live="polite"></p>
+      </form>
     </section>
   </div>
 
@@ -580,27 +566,6 @@
   function euro(betrag) {
     return Number(betrag).toFixed(2).replace('.', ',') + ' €';
   }
-
-  function lieferartAktualisieren() {
-    const lieferart = document.querySelector(
-      'input[name="lieferart"]:checked'
-    ).value;
-
-    const adresse = document.getElementById('lieferadresse');
-    const lieferung = lieferart === 'Lieferung';
-
-    adresse.hidden = !lieferung;
-
-    adresse.querySelectorAll('input').forEach(input => {
-      input.required = lieferung;
-    });
-  }
-
-  document.querySelectorAll('input[name="lieferart"]').forEach(input => {
-    input.addEventListener('change', lieferartAktualisieren);
-  });
-
-  lieferartAktualisieren();
 
   async function restaurantsLaden() {
     const { data, error } = await db
@@ -808,9 +773,7 @@
 
     speisekarteGeladen = true;
     menuArea.scrollIntoView({ behavior: 'smooth' });
-  }
-
-  function artikelHinzufuegen(item) {
+  }  function artikelHinzufuegen(item) {
     const id = String(item.id);
 
     if (!warenkorb[id]) {
@@ -933,8 +896,113 @@
 
   function warenkorbOeffnen() {
     warenkorbAnzeigen();
-    lieferartAktualisieren();
     document.getElementById('basketOverlay').style.display = 'flex';
+    lieferadresseAnzeigen();
+  }
+
+  function lieferadresseAnzeigen() {
+    const bestellart = document.getElementById('bestellart').value;
+    const bereich = document.getElementById('lieferadresseBereich');
+    const feld = document.getElementById('lieferadresse');
+    const lieferung = bestellart === 'lieferung';
+
+    bereich.style.display = lieferung ? 'block' : 'none';
+    feld.required = lieferung;
+
+    if (!lieferung) feld.value = '';
+  }
+
+  async function bestellungAbsenden(event) {
+    event.preventDefault();
+
+    const status = document.getElementById('bestellStatus');
+    const button = document.getElementById('bestellButton');
+    const form = document.getElementById('checkoutForm');
+    const artikel = Object.values(warenkorb);
+
+    status.textContent = '';
+    status.className = '';
+
+    if (!aktuellesRestaurant) {
+      status.textContent = 'Bitte zuerst ein Restaurant auswählen.';
+      status.className = 'fehler';
+      return;
+    }
+
+    if (artikel.length === 0) {
+      status.textContent = 'Dein Warenkorb ist noch leer.';
+      status.className = 'fehler';
+      return;
+    }
+
+    if (!form.reportValidity()) return;
+
+    const bestellart = document.getElementById('bestellart').value;
+    const lieferadresse = document.getElementById('lieferadresse').value.trim();
+
+    const payload = {
+      restaurant_id: aktuellesRestaurant.id,
+      kundenname: document.getElementById('kundenname').value.trim(),
+      telefon: document.getElementById('kundentelefon').value.trim(),
+      email: document.getElementById('kundenemail').value.trim(),
+      bestellart: bestellart,
+      zahlungsart: document.getElementById('zahlungsart').value,
+      lieferadresse: bestellart === 'lieferung' ? lieferadresse : null,
+      artikel: artikel.map(item => ({
+        id: item.id,
+        menge: item.menge
+      }))
+    };
+
+    button.disabled = true;
+    button.textContent = 'Bestellung wird gesendet ...';
+
+    try {
+      const { data, error } = await db.functions.invoke(
+        'bestellung-erstellen',
+        { body: payload }
+      );
+
+      if (error) {
+        console.error('Bestellfehler:', error);
+        let meldung = 'Bestellung konnte nicht gesendet werden. Bitte versuche es erneut.';
+
+        if (data && data.error) meldung = data.error;
+
+        throw new Error(meldung);
+      }
+
+      if (!data || !data.success) {
+        throw new Error(
+          data && data.error
+            ? data.error
+            : 'Die Bestellung wurde nicht bestätigt.'
+        );
+      }
+
+      warenkorb = {};
+      warenkorbAktualisieren();
+      form.reset();
+      lieferadresseAnzeigen();
+
+      status.textContent =
+        'Vielen Dank! Deine Bestellung wurde erfolgreich übermittelt. Bestellnummer: ' +
+        data.bestellung_id + ' · Gesamt: ' + euro(data.gesamtpreis);
+
+      status.className = 'erfolg';
+
+    } catch (fehler) {
+      console.error(fehler);
+
+      status.textContent = fehler.message ||
+        'Es ist ein Fehler aufgetreten. Bitte versuche es erneut.';
+
+      status.className = 'fehler';
+
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Bestellung verbindlich absenden';
+    }
   }
 
   function warenkorbSchliessen() {
@@ -960,6 +1028,7 @@
     });
   }
 
+  lieferadresseAnzeigen();
   restaurantsLaden();
 </script>
 
