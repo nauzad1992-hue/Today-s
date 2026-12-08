@@ -874,18 +874,20 @@
       const karte = document.createElement('article');
       karte.className = 'restaurant';
 
-if (restaurant.name.toLowerCase().includes('hi döner')) {
-  bild.src = 'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=900';
-  bild.alt = 'Dönergericht von HI DÖNER';
-} else {
-  bild.src = 'https://images.unsplash.com/photo-1547592180-85f173990554?w=900';
-  bild.alt = 'Gericht des Restaurants';
-}
- 
-      const inhalt = document.createElement('div');
-      inhalt.className = 'restaurant-content';
       const bild = document.createElement('img');
 
+      if (restaurant.name.toLowerCase().includes('hi döner')) {
+        bild.src = 'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=900';
+        bild.alt = 'Dönergericht von HI DÖNER';
+      } else {
+        bild.src = 'https://images.unsplash.com/photo-1547592180-85f173990554?w=900';
+        bild.alt = 'Gericht des Restaurants';
+      }
+
+      const inhalt = document.createElement('div');
+      inhalt.className = 'restaurant-content';
+ 
+    
       if (restaurant.name.toLowerCase().includes('hi döner')) {
         bild.src = 'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=900';
         bild.alt = 'Dönergericht von HI DÖNER';
