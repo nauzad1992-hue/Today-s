@@ -876,14 +876,13 @@
 
     const bild = document.createElement('img');
 
-} else {
-  bild.src = 'https://images.unsplash.com/photo-1547592180-85f173990554?w=900';
-  bild.alt = 'Gericht des Restaurants';
-}
 if (restaurant.name.toLowerCase().includes('hi döner')) {
   bild.src = 'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=900';
   bild.alt = 'Dönergericht von HI DÖNER';
 } else {
+  bild.src = 'https://images.unsplash.com/photo-1547592180-85f173990554?w=900';
+  bild.alt = 'Gericht des Restaurants';
+}
   bild.src = 'https://images.unsplash.com/photo-1547592180-85f173990554?w=900';
   bild.alt = 'Gericht des Restaurants';
 }
