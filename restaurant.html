@@ -70,3 +70,307 @@
   </main>
 </body>
 </html>
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Today's Delivery – Restaurant</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #101512;
+      color: white;
+    }
+    header {
+      background: #18221c;
+      padding: 22px;
+      border-bottom: 1px solid #304136;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    h1 { color: #43d477; margin: 0; }
+    main { max-width: 1000px; margin: auto; padding: 24px; }
+    .card {
+      background: #1b2720;
+      border: 1px solid #304136;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    input {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      margin: 12px 0;
+      border-radius: 8px;
+      border: 1px solid #526458;
+      background: #101512;
+      color: white;
+      font-size: 16px;
+    }
+    button {
+      background: #43d477;
+      color: #102016;
+      border: 0;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 5px 5px 5px 0;
+    }
+    button.secondary {
+      background: #34443a;
+      color: white;
+    }
+    .muted { color: #b7c5bb; }
+    .status { color: #43d477; font-weight: bold; }
+    .error { color: #ff8585; }
+    .order { border-left: 4px solid #43d477; }
+    .hidden { display: none; }
+    .small { font-size: 13px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Today's Delivery</h1>
+    <p class="muted">Restaurant-Dashboard</p>
+  </div>
+  <button id="logout" class="secondary hidden">Abmelden</button>
+</header>
+
+<main>
+  <section id="login" class="card">
+    <h2>Restaurant-Anmeldung</h2>
+    <p class="muted">Melde dich mit deinem Restaurant-Konto an.</p>
+    <form id="loginForm">
+      <input id="email" type="email"
+        placeholder="E-Mail-Adresse" required>
+      <input id="password" type="password"
+        placeholder="Passwort" required>
+      <button type="submit">Anmelden</button>
+    </form>
+    <p id="loginMessage" class="error"></p>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div class="card">
+      <h2 id="restaurantName">Restaurant</h2>
+      <p class="status">● Verbunden</p>
+      <p class="muted">Hier verwaltest du deine eingehenden Bestellungen.</p>
+      <button id="refresh">Bestellungen aktualisieren</button>
+      <p id="message" class="muted"></p>
+    </div>
+
+    <h2>Bestellungen</h2>
+    <div id="orders"></div>
+  </section>
+</main>
+
+<script>
+  // Hier deine Supabase-Zugangsdaten eintragen:
+  const SUPABASE_URL = "DEINE_SUPABASE_URL";
+  const SUPABASE_KEY = "DEIN_PUBLISHABLE_KEY";
+
+  const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  const loginSection = document.getElementById("login");
+  const dashboard = document.getElementById("dashboard");
+  const loginMessage = document.getElementById("loginMessage");
+  const message = document.getElementById("message");
+  const ordersBox = document.getElementById("orders");
+  const logoutButton = document.getElementById("logout");
+
+  let restaurant = null;
+
+  function safe(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
+
+  async function showDashboard(user) {
+    loginSection.classList.add("hidden");
+    dashboard.classList.remove("hidden");
+    logoutButton.classList.remove("hidden");
+
+    message.textContent = "Restaurant wird geladen...";
+
+    const { data, error } = await db
+      .from("restaurants")
+      .select("id, name")
+      .eq("benutzer_id", user.id)
+      .maybeSingle();
+
+    if (error || !data) {
+      message.textContent =
+        "Kein Restaurant für dieses Konto gefunden.";
+      return;
+    }
+
+    restaurant = data;
+    document.getElementById("restaurantName").textContent =
+      restaurant.name;
+
+    await loadOrders();
+  }
+
+  async function loadOrders() {
+    if (!restaurant) return;
+
+    message.textContent = "Bestellungen werden geladen...";
+    ordersBox.innerHTML = "";
+
+    const { data: orders, error } = await db
+      .from("bestellungen")
+      .select("*")
+      .eq("restaurant_id", restaurant.id)
+      .order("erstellt_am", { ascending: false });
+
+    if (error) {
+      message.textContent = "Fehler beim Laden: " + error.message;
+      return;
+    }
+
+    if (!orders || orders.length === 0) {
+      message.textContent = "Noch keine Bestellungen vorhanden.";
+      return;
+    }
+
+    const ids = orders.map(order => order.id);
+
+    const { data: positions, error: positionError } = await db
+      .from("Bestellpositionen")
+      .select("*")
+      .in("bestellung_id", ids);
+
+    if (positionError) {
+      message.textContent =
+        "Bestellungen geladen, aber Positionen konnten nicht geladen werden.";
+      return;
+    }
+
+    orders.forEach(order => {
+      const items = (positions || []).filter(
+        item => item.bestellung_id === order.id
+      );
+
+      const itemList = items.map(item =>
+        `<li>${safe(item.menge)} × ${safe(item.Name)}
+        – ${safe(item.Gesamtpreis)} €</li>`
+      ).join("");
+
+      const card = document.createElement("div");
+      card.className = "card order";
+
+      card.innerHTML = `
+        <h3>Bestellung ${safe(order.id.slice(0, 8))}</h3>
+        <p><b>Status:</b> ${safe(order.bestellstatus)}</p>
+        <p><b>Gesamt:</b> ${safe(order.gesamtpreis)} €</p>
+        <p><b>Zahlung:</b> ${safe(order.zahlungsart)}</p>
+        <p><b>Bestellart:</b> ${safe(order.bestellart)}</p>
+        <p><b>Lieferadresse:</b> ${safe(order.lieferadresse)}</p>
+        <p><b>Artikel:</b></p>
+        <ul>${itemList || "<li>Keine Artikel gefunden</li>"}</ul>
+        <button data-id="${safe(order.id)}" data-status="angenommen">
+          Annehmen
+        </button>
+        <button data-id="${safe(order.id)}" data-status="in_zubereitung">
+          In Zubereitung
+        </button>
+        <button data-id="${safe(order.id)}" data-status="unterwegs">
+          Unterwegs
+        </button>
+        <button class="secondary" data-id="${safe(order.id)}"
+          data-status="abgelehnt">Ablehnen</button>
+      `;
+
+      ordersBox.appendChild(card);
+    });
+
+    message.textContent = orders.length + " Bestellung(en) geladen.";
+  }
+
+  ordersBox.addEventListener("click", async event => {
+    const button = event.target.closest("button[data-status]");
+    if (!button || !restaurant) return;
+
+    const id = button.dataset.id;
+    const status = button.dataset.status;
+
+    button.disabled = true;
+    message.textContent = "Status wird gespeichert...";
+
+    const { error } = await db
+      .from("bestellungen")
+      .update({ bestellstatus: status })
+      .eq("id", id)
+      .eq("restaurant_id", restaurant.id);
+
+    if (error) {
+      message.textContent = "Fehler: " + error.message;
+    } else {
+      message.textContent = "Bestellstatus wurde aktualisiert.";
+      await loadOrders();
+    }
+  });
+
+  document.getElementById("loginForm").addEventListener(
+    "submit", async event => {
+      event.preventDefault();
+      loginMessage.textContent = "Anmeldung läuft...";
+
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      const { data, error } = await db.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) {
+        loginMessage.textContent = "Anmeldung fehlgeschlagen: " +
+          error.message;
+        return;
+      }
+
+      await showDashboard(data.user);
+    }
+  );
+
+  document.getElementById("refresh").addEventListener(
+    "click", loadOrders
+  );
+
+  logoutButton.addEventListener("click", async () => {
+    await db.auth.signOut();
+    restaurant = null;
+    dashboard.classList.add("hidden");
+    loginSection.classList.remove("hidden");
+    logoutButton.classList.add("hidden");
+    ordersBox.innerHTML = "";
+    message.textContent = "";
+  });
+
+  db.auth.getSession().then(({ data }) => {
+    if (data.session) showDashboard(data.session.user);
+  });
+</script>
+
+</body>
+</html>
