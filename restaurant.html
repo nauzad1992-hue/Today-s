@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Restaurant-Dashboard | Today's Delivery</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #101512;
+      color: white;
+    }
+    header {
+      padding: 22px;
+      background: #18221c;
+      border-bottom: 1px solid #29382e;
+    }
+    header h1 { margin: 0; color: #43d477; }
+    header p { color: #b7c5bb; margin-bottom: 0; }
+    main { max-width: 1000px; margin: auto; padding: 24px; }
+    .card {
+      background: #1b2720;
+      border: 1px solid #304136;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .status { color: #43d477; font-weight: bold; }
+    button {
+      background: #43d477;
+      color: #102016;
+      border: 0;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 5px 5px 5px 0;
+    }
+    button.secondary {
+      background: #34443a;
+      color: white;
+    }
+    .empty { color: #b7c5bb; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Today's Delivery</h1>
+    <p>Restaurant-Dashboard</p>
+  </header>
+
+  <main>
+    <h2>Willkommen im Restaurantbereich</h2>
+    <p>Hier verwaltest du deine Bestellungen.</p>
+
+    <div class="card">
+      <h3>Restaurant: HI DÖNER</h3>
+      <p class="status">● Restaurant-Dashboard bereit</p>
+      <p>Neue Bestellungen werden hier angezeigt, sobald die Verbindung zur Datenbank eingerichtet ist.</p>
+    </div>
+
+    <h2>Bestellungen</h2>
+    <div class="card">
+      <p class="empty">Noch keine Bestellungen geladen.</p>
+      <p>Die Verbindung zu Supabase richten wir als nächsten Schritt ein.</p>
+    </div>
+  </main>
+</body>
+</html>
