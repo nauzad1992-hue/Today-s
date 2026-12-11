@@ -4,113 +4,67 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Restaurant-Dashboard | Today's Delivery</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #101512;
-      color: white;
-    }
-    header {
-      padding: 22px;
-      background: #18221c;
-      border-bottom: 1px solid #29382e;
-    }
-    header h1 { margin: 0; color: #43d477; }
-    header p { color: #b7c5bb; margin-bottom: 0; }
-    main { max-width: 1000px; margin: auto; padding: 24px; }
-    .card {
-      background: #1b2720;
-      border: 1px solid #304136;
-      border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 16px;
-    }
-    .status { color: #43d477; font-weight: bold; }
-    button {
-      background: #43d477;
-      color: #102016;
-      border: 0;
-      padding: 12px 18px;
-      border-radius: 8px;
-      font-weight: bold;
-      cursor: pointer;
-      margin: 5px 5px 5px 0;
-    }
-    button.secondary {
-      background: #34443a;
-      color: white;
-    }
-    .empty { color: #b7c5bb; }
-  </style>
-</head>
-<body>
-  <header>
-    
-    <p>Restaurant-Dashboard</p>
-  </header>
+  <title>Restaurant-Partnerbereich | Today's Delivery</title>
 
-  <main>
-    <h2>Willkommen im Restaurantbereich</h2>
-    <p>Hier verwaltest du deine Bestellungen.</p>
-
-    <div class="card">
-      <h3>Restaurant: HI DÖNER</h3>
-      <p class="status">● Restaurant-Dashboard bereit</p>
-      <p>Neue Bestellungen werden hier angezeigt, sobald die Verbindung zur Datenbank eingerichtet ist.</p>
-    </div>
-
-    <h2>Bestellungen</h2>
-    <div class="card">
-      <p class="empty">Noch keine Bestellungen geladen.</p>
-      
-
-<!DOCTYPE html>
-<html lang="de">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Today's Delivery – Restaurant</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       font-family: Arial, sans-serif;
       background: #101512;
-      color: white;
+      color: #fff;
     }
+
     header {
       background: #18221c;
-      padding: 22px;
       border-bottom: 1px solid #304136;
+      padding: 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
     }
-    h1 { color: #43d477; margin: 0; }
-    main { max-width: 1000px; margin: auto; padding: 24px; }
+
+    header h1 {
+      margin: 0;
+      color: #43d477;
+      font-size: 25px;
+    }
+
+    header p {
+      margin: 6px 0 0;
+      color: #b7c5bb;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: auto;
+      padding: 24px;
+    }
+
     .card {
       background: #1b2720;
       border: 1px solid #304136;
       border-radius: 14px;
       padding: 20px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
+
     input {
       display: block;
       width: 100%;
       padding: 14px;
       margin: 12px 0;
-      border-radius: 8px;
       border: 1px solid #526458;
+      border-radius: 8px;
       background: #101512;
       color: white;
       font-size: 16px;
     }
+
     button {
       background: #43d477;
       color: #102016;
@@ -121,65 +75,126 @@
       cursor: pointer;
       margin: 5px 5px 5px 0;
     }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
     button.secondary {
       background: #34443a;
       color: white;
     }
+
+    button.danger {
+      background: #8e3434;
+      color: white;
+    }
+
+    .hidden { display: none; }
     .muted { color: #b7c5bb; }
     .status { color: #43d477; font-weight: bold; }
     .error { color: #ff8585; }
+    .success { color: #43d477; }
     .order { border-left: 4px solid #43d477; }
-    .hidden { display: none; }
+    .order h3 { margin-top: 0; }
     .small { font-size: 13px; }
+
+    footer {
+      text-align: center;
+      color: #849188;
+      padding: 25px;
+    }
+
+    @media (max-width: 600px) {
+      main { padding: 14px; }
+      header { padding: 16px; }
+      header h1 { font-size: 20px; }
+    }
   </style>
 </head>
+
 <body>
 
 <header>
   <div>
     <h1>Today's Delivery</h1>
-    <p class="muted">Restaurant-Dashboard</p>
+    <p>Restaurant-Partnerbereich</p>
   </div>
-  <button id="logout" class="secondary hidden">Abmelden</button>
+  <button id="logout" class="secondary hidden">
+    Abmelden
+  </button>
 </header>
 
 <main>
+
   <section id="login" class="card">
     <h2>Restaurant-Anmeldung</h2>
-    <p class="muted">Melde dich mit deinem Restaurant-Konto an.</p>
+    <p class="muted">
+      Melde dich mit deinem Restaurant-Konto an.
+    </p>
+
     <form id="loginForm">
-      <input id="email" type="email"
-        placeholder="E-Mail-Adresse" required>
-      <input id="password" type="password"
-        placeholder="Passwort" required>
+      <input
+        id="email"
+        type="email"
+        placeholder="E-Mail-Adresse"
+        required
+      >
+
+      <input
+        id="password"
+        type="password"
+        placeholder="Passwort"
+        required
+      >
+
       <button type="submit">Anmelden</button>
     </form>
+
     <p id="loginMessage" class="error"></p>
   </section>
 
   <section id="dashboard" class="hidden">
+
     <div class="card">
       <h2 id="restaurantName">Restaurant</h2>
-      <p class="status">● Verbunden</p>
-      <p class="muted">Hier verwaltest du deine eingehenden Bestellungen.</p>
-      <button id="refresh">Bestellungen aktualisieren</button>
+      <p class="status">● Restaurant verbunden</p>
+
+      <p class="muted">
+        Hier kannst du deine eingehenden Bestellungen verwalten.
+      </p>
+
+      <button id="refresh">
+        Bestellungen aktualisieren
+      </button>
+
       <p id="message" class="muted"></p>
     </div>
 
-    <h2>Bestellungen</h2>
+    <h2>Deine Bestellungen</h2>
     <div id="orders"></div>
+
   </section>
+
 </main>
 
+<footer>
+  © 2026 Today's Delivery
+</footer>
+
 <script>
-  // Hier deine Supabase-Zugangsdaten eintragen:
- const SUPABASE_URL = "https://jixaweqwpftandbqtpxf.supabase.co";
-const SUPABASE_KEY = sb_publishable_th-B1pPaF8_ppzeTIfAUqA_YqsbjJ4Z
-  
+  // SUPABASE-ZUGANGSDATEN
+  const SUPABASE_URL =
+    "https://jixaweqwpftandbqtpxf.supabase.co";
+
+  // Hier deinen vollständigen Publishable Key einsetzen.
+  const SUPABASE_KEY =sb_publishable_th-B1pPaF8_ppzeTIfAUqA_YqsbjJ4Z
+    "DEIN_PUBLISHABLE_KEY_HIER";
+
   const db = window.supabase.createClient(
     SUPABASE_URL,
-    SUPABASE_KEY= 
-
+    SUPABASE_KEY
   );
 
   const loginSection = document.getElementById("login");
@@ -201,6 +216,12 @@ const SUPABASE_KEY = sb_publishable_th-B1pPaF8_ppzeTIfAUqA_YqsbjJ4Z
     })[char]);
   }
 
+  function showLogin() {
+    loginSection.classList.remove("hidden");
+    dashboard.classList.add("hidden");
+    logoutButton.classList.add("hidden");
+  }
+
   async function showDashboard(user) {
     loginSection.classList.add("hidden");
     dashboard.classList.remove("hidden");
@@ -215,12 +236,14 @@ const SUPABASE_KEY = sb_publishable_th-B1pPaF8_ppzeTIfAUqA_YqsbjJ4Z
       .maybeSingle();
 
     if (error || !data) {
+      restaurant = null;
       message.textContent =
-        "Kein Restaurant für dieses Konto gefunden.";
+        "Kein Restaurant für dieses Konto gefunden. Bitte prüfe die Restaurant-Zuordnung.";
       return;
     }
 
     restaurant = data;
+
     document.getElementById("restaurantName").textContent =
       restaurant.name;
 
@@ -240,7 +263,8 @@ const SUPABASE_KEY = sb_publishable_th-B1pPaF8_ppzeTIfAUqA_YqsbjJ4Z
       .order("erstellt_am", { ascending: false });
 
     if (error) {
-      message.textContent = "Fehler beim Laden: " + error.message;
+      message.textContent =
+        "Fehler beim Laden: " + error.message;
       return;
     }
 
@@ -249,16 +273,17 @@ const SUPABASE_KEY = sb_publishable_th-B1pPaF8_ppzeTIfAUqA_YqsbjJ4Z
       return;
     }
 
-    const ids = orders.map(order => order.id);
+    const orderIds = orders.map(order => order.id);
 
     const { data: positions, error: positionError } = await db
       .from("Bestellpositionen")
       .select("*")
-      .in("bestellung_id", ids);
+      .in("bestellung_id", orderIds);
 
     if (positionError) {
       message.textContent =
-        "Bestellungen geladen, aber Positionen konnten nicht geladen werden.";
+        "Bestellungen gefunden, aber Artikel konnten nicht geladen werden: " +
+        positionError.message;
       return;
     }
 
@@ -267,44 +292,62 @@ const SUPABASE_KEY = sb_publishable_th-B1pPaF8_ppzeTIfAUqA_YqsbjJ4Z
         item => item.bestellung_id === order.id
       );
 
-      const itemList = items.map(item =>
-        `<li>${safe(item.menge)} × ${safe(item.Name)}
-        – ${safe(item.Gesamtpreis)} €</li>`
-      ).join("");
+      const itemList = items.map(item => `
+        <li>
+          ${safe(item.menge)} × ${safe(item["Name"])}
+          – ${safe(item["Gesamtpreis"])} €
+        </li>
+      `).join("");
 
       const card = document.createElement("div");
       card.className = "card order";
 
       card.innerHTML = `
         <h3>Bestellung ${safe(order.id.slice(0, 8))}</h3>
+
         <p><b>Status:</b> ${safe(order.bestellstatus)}</p>
-        <p><b>Gesamt:</b> ${safe(order.gesamtpreis)} €</p>
-        <p><b>Zahlung:</b> ${safe(order.zahlungsart)}</p>
+        <p><b>Gesamtpreis:</b> ${safe(order.gesamtpreis)} €</p>
+        <p><b>Zahlungsart:</b> ${safe(order.zahlungsart)}</p>
         <p><b>Bestellart:</b> ${safe(order.bestellart)}</p>
         <p><b>Lieferadresse:</b> ${safe(order.lieferadresse)}</p>
-        <p><b>Artikel:</b></p>
+
+        <p><b>Bestellte Artikel:</b></p>
         <ul>${itemList || "<li>Keine Artikel gefunden</li>"}</ul>
-        <button data-id="${safe(order.id)}" data-status="angenommen">
+
+        <hr>
+
+        <button data-id="${safe(order.id)}"
+          data-status="angenommen">
           Annehmen
         </button>
-        <button data-id="${safe(order.id)}" data-status="in_zubereitung">
+
+        <button data-id="${safe(order.id)}"
+          data-status="in_zubereitung">
           In Zubereitung
         </button>
-        <button data-id="${safe(order.id)}" data-status="unterwegs">
+
+        <button data-id="${safe(order.id)}"
+          data-status="unterwegs">
           Unterwegs
         </button>
-        <button class="secondary" data-id="${safe(order.id)}"
-          data-status="abgelehnt">Ablehnen</button>
+
+        <button class="danger"
+          data-id="${safe(order.id)}"
+          data-status="abgelehnt">
+          Ablehnen
+        </button>
       `;
 
       ordersBox.appendChild(card);
     });
 
-    message.textContent = orders.length + " Bestellung(en) geladen.";
+    message.textContent =
+      orders.length + " Bestellung(en) geladen.";
   }
 
   ordersBox.addEventListener("click", async event => {
     const button = event.target.closest("button[data-status]");
+
     if (!button || !restaurant) return;
 
     const id = button.dataset.id;
@@ -320,16 +363,22 @@ const SUPABASE_KEY = sb_publishable_th-B1pPaF8_ppzeTIfAUqA_YqsbjJ4Z
       .eq("restaurant_id", restaurant.id);
 
     if (error) {
-      message.textContent = "Fehler: " + error.message;
-    } else {
-      message.textContent = "Bestellstatus wurde aktualisiert.";
-      await loadOrders();
+      message.textContent =
+        "Fehler beim Speichern: " + error.message;
+      button.disabled = false;
+      return;
     }
+
+    message.textContent =
+      "Bestellstatus wurde aktualisiert.";
+
+    await loadOrders();
   });
 
   document.getElementById("loginForm").addEventListener(
     "submit", async event => {
       event.preventDefault();
+
       loginMessage.textContent = "Anmeldung läuft...";
 
       const email = document.getElementById("email").value;
@@ -341,10 +390,12 @@ const SUPABASE_KEY = sb_publishable_th-B1pPaF8_ppzeTIfAUqA_YqsbjJ4Z
       });
 
       if (error) {
-        loginMessage.textContent = "Anmeldung fehlgeschlagen: " +
-          error.message;
+        loginMessage.textContent =
+          "Anmeldung fehlgeschlagen: " + error.message;
         return;
       }
+
+      loginMessage.textContent = "";
 
       await showDashboard(data.user);
     }
@@ -356,16 +407,24 @@ const SUPABASE_KEY = sb_publishable_th-B1pPaF8_ppzeTIfAUqA_YqsbjJ4Z
 
   logoutButton.addEventListener("click", async () => {
     await db.auth.signOut();
+
     restaurant = null;
-    dashboard.classList.add("hidden");
-    loginSection.classList.remove("hidden");
-    logoutButton.classList.add("hidden");
     ordersBox.innerHTML = "";
     message.textContent = "";
+    loginMessage.textContent = "";
+
+    showLogin();
   });
 
-  db.auth.getSession().then(({ data }) => {
-    if (data.session) showDashboard(data.session.user);
+  db.auth.getSession().then(({ data, error }) => {
+    if (error) {
+      loginMessage.textContent = error.message;
+      return;
+    }
+
+    if (data.session) {
+      showDashboard(data.session.user);
+    }
   });
 </script>
 
