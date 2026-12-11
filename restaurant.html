@@ -234,7 +234,7 @@
       .select("id, name")
       .eq("benutzer_id", user.id)
       .maybeSingle();
-console.log("Angemeldete Benutzer-ID:", user.id, "Restaurant:", data, "Fehler:", error);
+message.textContent = "Angemeldete Benutzer-ID: " + user.id + " | Fehler: " + (error ? error.message : "Keiner");
     if (error || !data) {
       restaurant = null;
       message.textContent =
