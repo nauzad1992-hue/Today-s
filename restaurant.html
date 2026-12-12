@@ -293,12 +293,43 @@ if (error || !data) {
         "Fehler beim Laden: " + error.message;
       return;
     }
+const aktuelleBestellungen = orders || [];
 
+if (ersterAbruf) {
+  aktuelleBestellungen.forEach(order => {
+    bekannteBestellungen.add(order.id);
+  });
+  ersterAbruf = false;
+} else { 
+  aktuelleBestellungen.forEach(order => {
+    if (!bekannteBestellungen.has(order.id)) {
+      bekannteBestellungen.add(order.id);
+
+      if (order.bestellstatus === "neu") {
+        alarmBestellungen.add(order.id);
+      }
+    }
+
+    if (
+      alarmBestellungen.has(order.id) &&
+      order.bestellstatus !== "neu"
+    ) {
+      alarmBestellungen.delete(order.id);
+    }
+  });
+}
     if (!orders || orders.length === 0) {
       message.textContent ="Noch keine Bestellungen vorhanden.";      
   
     }
- 
+ if (alarmBestellungen.size > 0 && alarmAktiviert && !alarmIntervall) {
+  alarmIntervall = setInterval(alarmTon, 1500);
+}
+
+if (alarmBestellungen.size === 0 && alarmIntervall) {
+  clearInterval(alarmIntervall);
+  alarmIntervall = null;
+}
     const orderIds = orders.map(order => order.id);
   
     const { data: positions, error: positionError } = await db
@@ -450,7 +481,19 @@ if (error || !data) {
 
     showLogin();
   });
+if (abrufIntervall) {
+  clearInterval(abrufIntervall);
+  abrufIntervall = null;
+}
 
+if (alarmIntervall) {
+  clearInterval(alarmIntervall);
+  alarmIntervall = null;
+}
+
+alarmBestellungen.clear();
+bekannteBestellungen.clear();
+ersterAbruf = true;
   db.auth.getSession().then(({ data, error }) => {
     if (error) {
       loginMessage.textContent = error.message;
