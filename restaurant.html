@@ -471,8 +471,22 @@ if (alarmBestellungen.size === 0 && alarmIntervall) {
     "click", loadOrders
   );
 
-  logoutButton.addEventListener("click", async () => {
+logoutButton.addEventListener("click", async () => {
     await db.auth.signOut();
+
+    if (abrufIntervall) {
+      clearInterval(abrufIntervall);
+      abrufIntervall = null;
+    }
+
+    if (alarmIntervall) {
+      clearInterval(alarmIntervall);
+      alarmIntervall = null;
+    }
+
+    alarmBestellungen.clear();
+    bekannteBestellungen.clear();
+    ersterAbruf = true;
 
     restaurant = null;
     ordersBox.innerHTML = "";
@@ -481,22 +495,7 @@ if (alarmBestellungen.size === 0 && alarmIntervall) {
 
     showLogin();
   });
-if (abrufIntervall) {
-  clearInterval(abrufIntervall);
-  abrufIntervall = null;
-}
 
-if (alarmIntervall) {
-  clearInterval(alarmIntervall);
-  alarmIntervall = null;
-}
-
-alarmBestellungen.clear();
-bekannteBestellungen.clear();
-ersterAbruf = true;
-alarmBestellungen.clear();
-bekannteBestellungen.clear();
-ersterAbruf = true;
   db.auth.getSession().then(({ data, error }) => {
     if (error) {
       loginMessage.textContent = error.message;
@@ -511,3 +510,4 @@ ersterAbruf = true;
 
 </body>
 </html>
+  
