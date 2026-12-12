@@ -204,10 +204,14 @@
   const ordersBox = document.getElementById("orders");
   const logoutButton = document.getElementById("logout");
 
-  let restaurant = null;
-
-  function safe(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
+  
+let restaurant = null;
+let bekannteBestellungen = new Set();
+let alarmAktiviert = false;
+let ersterAbruf = true;
+  
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
       "&": "&amp;",
       "<": "&lt;",
       ">": "&gt;",
@@ -268,10 +272,10 @@ if (error || !data) {
     }
 
     if (!orders || orders.length === 0) {
-      message.textContent = "Noch keine Bestellungen vorhanden.";
-      return;
+      message.textContent ="Noch keine Bestellungen vorhanden.";      
+  
     }
-
+ 
     const orderIds = orders.map(order => order.id);
 
     const { data: positions, error: positionError } = await db
