@@ -214,6 +214,24 @@ let alarmAktiviert = false;
 let ersterAbruf = true;
 let alarmIntervall = null;
 let alarmBestellungen = new Set();
+
+let audioContext = null;
+
+function alarmTon() {
+  if (!alarmAktiviert || !audioContext) return;
+
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+
+  oscillator.frequency.value = 880;
+  gain.gain.value = 0.2;
+
+  oscillator.start();
+  oscillator.stop(audioContext.currentTime + 0.4);
+}
   
 function safe(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -408,6 +426,15 @@ if (error || !data) {
       await showDashboard(data.user);
     }
   );
+  document.getElementById("enableAlarm").addEventListener("click", async () => {
+  audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  await audioContext.resume();
+
+  alarmAktiviert = true;
+  alarmTon();
+
+  document.getElementById("enableAlarm").textContent = "Ton aktiviert";
+});
 
   document.getElementById("refresh").addEventListener(
     "click", loadOrders
