@@ -494,6 +494,9 @@ if (alarmIntervall) {
 alarmBestellungen.clear();
 bekannteBestellungen.clear();
 ersterAbruf = true;
+alarmBestellungen.clear();
+bekannteBestellungen.clear();
+ersterAbruf = true;
   db.auth.getSession().then(({ data, error }) => {
     if (error) {
       loginMessage.textContent = error.message;
