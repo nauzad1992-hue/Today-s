@@ -969,14 +969,18 @@
     nav.textContent = 'Kategorien werden geladen ...';
     inhalt.textContent = 'Speisekarte wird geladen ...';
 
-    const { data: artikel, error } = await db
-      .from('speisekarten')
-      .select('id, artikelname, preis, kategorie, beschreibung, preis_ab')
-      .eq('restaurant_id', aktuellesRestaurant.id)
-      .eq('verfuegbar', true)
-      .order('kategorie')
-      .order('artikelname');
+  const { data: artikel, error } = await db
+  .from('speisekarten')
+  .select('id, artikelname, preis, kategorie, beschreibung, preis_ab')
+  .eq('restaurant_id', aktuellesRestaurant.id)
+  .eq('verfuegbar', true)
+  .order('kategorie')
+  .order('artikelname');
 
+console.log('Restaurant-ID:', aktuellesRestaurant?.id);
+console.log('Speiseartikel:', artikel);
+console.log('Abfragefehler:', error);
+    
     if (error) {
       console.error(error);
       nav.textContent = '';
