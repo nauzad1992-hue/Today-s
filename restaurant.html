@@ -212,6 +212,8 @@ let restaurant = null;
 let bekannteBestellungen = new Set();
 let alarmAktiviert = false;
 let ersterAbruf = true;
+let alarmIntervall = null;
+let alarmBestellungen = new Set();
   
 function safe(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -280,7 +282,7 @@ if (error || !data) {
     }
  
     const orderIds = orders.map(order => order.id);
-
+  
     const { data: positions, error: positionError } = await db
       .from("Bestellpositionen")
       .select("*")
