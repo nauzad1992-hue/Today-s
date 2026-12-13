@@ -283,68 +283,67 @@ if (!abrufIntervall) {
 }
 }
   
+async function loadOrders() {
+  if (!restaurant) return;
 
+  if (ersterAbruf) {
+    message.textContent = "Bestellungen werden geladen...";
+  }
 
-  
-  async function loadOrders() {
-    if (!restaurant) return;
-    
-if (ersterAbruf) {
-  message.textContent = "Bestellungen werden geladen...";
-}
-ordersBox.innerHTML = "";
-   
-    const { data: orders, error } = await db
-      .from("bestellungen")
-      .select("*")
-      .eq("restaurant_id", restaurant.id)
-      .order("erstellt_am", { ascending: false });
+  ordersBox.innerHTML = "";
 
-    if (error) {
-      message.textContent =
-        "Fehler beim Laden: " + error.message;
-      return;
-    }
-const aktuelleBestellungen = orders || [];
+  const { data: orders, error } = await db
+    .from("bestellungen")
+    .select("*")
+    .eq("restaurant_id", restaurant.id)
+    .order("erstellt_am", { ascending: false });
 
-if (ersterAbruf) {
-  aktuelleBestellungen.forEach(order => {
-    bekannteBestellungen.add(order.id);
-  });
-  ersterAbruf = false;
-} else { 
-  aktuelleBestellungen.forEach(order => {
-    if (!bekannteBestellungen.has(order.id)) {
+  if (error) {
+    message.textContent =
+      "Fehler beim Laden: " + error.message;
+    return;
+  }
+
+  const aktuelleBestellungen = orders || [];
+
+  if (ersterAbruf) {
+    aktuelleBestellungen.forEach(order => {
       bekannteBestellungen.add(order.id);
+    });
+    ersterAbruf = false;
+  } else {
+    aktuelleBestellungen.forEach(order => {
+      if (!bekannteBestellungen.has(order.id)) {
+        bekannteBestellungen.add(order.id);
 
-      if (order.bestellstatus === "neu") {
-        alarmBestellungen.add(order.id);
+        if (order.bestellstatus === "neu") {
+          alarmBestellungen.add(order.id);
+        }
       }
-    }
 
-    if (
-      alarmBestellungen.has(order.id) &&
-      order.bestellstatus !== "neu"
-    ) {
-      alarmBestellungen.delete(order.id);
-    }
-  });
-}
-    if (!orders || orders.length === 0) {
-      message.textContent ="Noch keine Bestellungen vorhanden.";      
-  
-    }
- if (alarmBestellungen.size > 0 && alarmAktiviert && !alarmIntervall) {
-  alarmIntervall = setInterval(alarmTon, 1500);
-}
+      if (
+        alarmBestellungen.has(order.id) &&
+        order.bestellstatus !== "neu"
+      ) {
+        alarmBestellungen.delete(order.id);
+      }
+    });
+  }
 
-if (alarmBestellungen.size === 0 && alarmIntervall) {
-  clearInterval(alarmIntervall);
-  alarmIntervall = null;
-}
-    const orderIds = orders.map(order => order.id);
-  
-    const { data: positions, error: positionError } = await db
+  if (alarmBestellungen.size > 0 && alarmAktiviert && !alarmIntervall) {
+    alarmIntervall = setInterval(alarmTon, 1500);
+  }
+
+  if (alarmBestellungen.size === 0 && alarmIntervall) {
+    clearInterval(alarmIntervall);
+    alarmIntervall = null;
+  }
+
+  const orderIds = aktuelleBestellungen.map(order => order.id);
+  let positions = [];
+
+  if (orderIds.length > 0) {
+    const { data, error: positionError } = await db
       .from("Bestellpositionen")
       .select("*")
       .in("bestellung_id", orderIds);
@@ -356,8 +355,56 @@ if (alarmBestellungen.size === 0 && alarmIntervall) {
       return;
     }
 
-    orders.forEach(order => {
-      const items = (positions || []).filter(
+    positions = data || [];
+  }
+
+  const gruppen = {
+    zubereiten: [],
+    uebergabe: [],
+    fertig: [],
+    historie: []
+  };
+
+  const zwoelfStunden = 12 * 60 * 60 * 1000;
+
+  aktuelleBestellungen.forEach(order => {
+    if (order.bestellstatus === "abgelehnt") {
+      gruppen.historie.push(order);
+    } else if (order.bestellstatus === "fertig") {
+      const fertigZeit = order.fertig_am
+        ? new Date(order.fertig_am).getTime()
+        : Date.now();
+
+      if (Date.now() - fertigZeit >= zwoelfStunden) {
+        gruppen.historie.push(order);
+      } else {
+        gruppen.fertig.push(order);
+      }
+    } else if (order.bestellstatus === "unterwegs") {
+      gruppen.uebergabe.push(order);
+    } else {
+      gruppen.zubereiten.push(order);
+    }
+  });
+
+  const bereiche = [
+    ["Zubereiten", gruppen.zubereiten],
+    ["Übergabe", gruppen.uebergabe],
+    ["Fertig", gruppen.fertig],
+    ["Bestellhistorie", gruppen.historie]
+  ];
+
+  bereiche.forEach(([titel, bestellungen]) => {
+    const bereich = document.createElement("div");
+    const ueberschrift = document.createElement("h2");
+
+    ueberschrift.textContent =
+      `${titel} (${bestellungen.length})`;
+
+    bereich.appendChild(ueberschrift);
+
+    bestellungen.forEach(order => {
+      const items = positions.filter(
         item => item.bestellung_id === order.id
       );
 
@@ -394,69 +441,73 @@ if (alarmBestellungen.size === 0 && alarmIntervall) {
           data-status="in_zubereitung">
           In Zubereitung
         </button>
-        
-<button data-id="${safe(order.id)}"
-  data-status="unterwegs">
-  Unterwegs
-</button>
 
-<button data-id="${safe(order.id)}"
-  data-status="fertig">
-  Bestellung fertig
-</button>
+        <button data-id="${safe(order.id)}"
+          data-status="unterwegs">
+          Unterwegs
+        </button>
 
-<button class="danger"
-  data-id="${safe(order.id)}"
-  data-status="abgelehnt">
-  Ablehnen
-</button>
-`;
+        <button data-id="${safe(order.id)}"
+          data-status="fertig">
+          Bestellung fertig
+        </button>
 
-ordersBox.appendChild(card);
+        <button class="danger"
+          data-id="${safe(order.id)}"
+          data-status="abgelehnt">
+          Ablehnen
+        </button>
+      `;
 
+      bereich.appendChild(card);
     });
 
-    message.textContent =
-      orders.length + " Bestellung(en) geladen.";
-  }
+    ordersBox.appendChild(bereich);
+  });
 
-  ordersBox.addEventListener("click", async event => {
-    const button = event.target.closest("button[data-status]");
-
-    if (!button || !restaurant) return;
-
-    const id = button.dataset.id;
-    const status = button.dataset.status;
-
-    button.disabled = true;
-    message.textContent = "Status wird gespeichert...";
-
-    const updateData = {
-  bestellstatus: status
-};
-
-if (status === "fertig") {
-  updateData.fertig_am = new Date().toISOString();
+  message.textContent = aktuelleBestellungen.length === 0
+    ? "Noch keine Bestellungen vorhanden."
+    : aktuelleBestellungen.length + " Bestellung(en) geladen.";
 }
 
-const { error } = await db
-  .from("bestellungen")
-  .update(updateData)
-  .eq("id", id)
-  .eq("restaurant_id", restaurant.id);
+ordersBox.addEventListener("click", async event => {
+  const button = event.target.closest("button[data-status]");
 
-    if (error) {
-      message.textContent =
-        "Fehler beim Speichern: " + error.message;
-      button.disabled = false;
-      return;
-    }
+  if (!button || !restaurant) return;
 
+  const id = button.dataset.id;
+  const status = button.dataset.status;
+
+  button.disabled = true;
+  message.textContent = "Status wird gespeichert...";
+
+  const updateData = {
+    bestellstatus: status
+  };
+
+  if (status === "fertig") {
+    updateData.fertig_am = new Date().toISOString();
+  }
+
+  const { error } = await db
+    .from("bestellungen")
+    .update(updateData)
+    .eq("id", id)
+    .eq("restaurant_id", restaurant.id);
+
+  if (error) {
     message.textContent =
-      "Bestellstatus wurde aktualisiert.";
+      "Fehler beim Speichern: " + error.message;
+    button.disabled = false;
+    return;
+  }
 
-    await loadOrders();
-  });
+  message.textContent =
+    "Bestellstatus wurde aktualisiert.";
+
+  await loadOrders();
+});
+
 
   document.getElementById("loginForm").addEventListener(
     "submit", async event => {
