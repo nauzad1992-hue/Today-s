@@ -268,14 +268,22 @@ if (error || !data) {
   return;
 }
 
-    restaurant = data;
+ 
+restaurant = data;
 
-    document.getElementById("restaurantName").textContent =
-      restaurant.name;
+document.getElementById("restaurantName").textContent =
+  restaurant.name;
 
-    await loadOrders();
-  }
+await loadOrders();
 
+if (!abrufIntervall) {
+  abrufIntervall = setInterval(loadOrders, 10000);
+}
+}
+  
+
+
+  
   async function loadOrders() {
     if (!restaurant) return;
 
