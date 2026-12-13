@@ -394,20 +394,26 @@ if (alarmBestellungen.size === 0 && alarmIntervall) {
           data-status="in_zubereitung">
           In Zubereitung
         </button>
+        
+<button data-id="${safe(order.id)}"
+  data-status="unterwegs">
+  Unterwegs
+</button>
 
-        <button data-id="${safe(order.id)}"
-          data-status="unterwegs">
-          Unterwegs
-        </button>
+<button data-id="${safe(order.id)}"
+  data-status="fertig">
+  Bestellung fertig
+</button>
 
-        <button class="danger"
-          data-id="${safe(order.id)}"
-          data-status="abgelehnt">
-          Ablehnen
-        </button>
-      `;
+<button class="danger"
+  data-id="${safe(order.id)}"
+  data-status="abgelehnt">
+  Ablehnen
+</button>
+`;
 
-      ordersBox.appendChild(card);
+ordersBox.appendChild(card);
+
     });
 
     message.textContent =
@@ -425,11 +431,19 @@ if (alarmBestellungen.size === 0 && alarmIntervall) {
     button.disabled = true;
     message.textContent = "Status wird gespeichert...";
 
-    const { error } = await db
-      .from("bestellungen")
-      .update({ bestellstatus: status })
-      .eq("id", id)
-      .eq("restaurant_id", restaurant.id);
+    const updateData = {
+  bestellstatus: status
+};
+
+if (status === "fertig") {
+  updateData.fertig_am = new Date().toISOString();
+}
+
+const { error } = await db
+  .from("bestellungen")
+  .update(updateData)
+  .eq("id", id)
+  .eq("restaurant_id", restaurant.id);
 
     if (error) {
       message.textContent =
