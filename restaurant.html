@@ -288,10 +288,12 @@ if (!abrufIntervall) {
   
   async function loadOrders() {
     if (!restaurant) return;
-
-    message.textContent = "Bestellungen werden geladen...";
-    ordersBox.innerHTML = "";
-
+    
+if (ersterAbruf) {
+  message.textContent = "Bestellungen werden geladen...";
+}
+ordersBox.innerHTML = "";
+   
     const { data: orders, error } = await db
       .from("bestellungen")
       .select("*")
