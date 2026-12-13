@@ -207,15 +207,17 @@
   const ordersBox = document.getElementById("orders");
   const logoutButton = document.getElementById("logout");
 
-  
+
 let restaurant = null;
 let bekannteBestellungen = new Set();
 let alarmAktiviert = false;
 let ersterAbruf = true;
 let alarmIntervall = null;
 let alarmBestellungen = new Set();
+let abrufIntervall = null;
 
 let audioContext = null;
+  
 
 function alarmTon() {
   if (!alarmAktiviert || !audioContext) return;
