@@ -181,6 +181,76 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px 14px;
   }
+      .city-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .city-card {
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px;
+    min-width: 0;
+  }
+
+  .city-card h3 {
+    color: var(--green);
+    margin: 0 0 10px;
+  }
+
+  .city-card label {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    color: #e1e5e2;
+  }
+  .city-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .city-card {
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px;
+    min-width: 0;
+  }
+
+  .city-card h3 {
+    color: var(--green);
+    margin: 0 0 10px;
+  }
+
+  .city-card label {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    color: #e1e5e2;
+  }
+
+  .city-card input {
+    margin: 5px 0 10px;
+  }
+
+  @media (max-width: 650px) {
+    .city-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+    
+  .city-card input {
+    margin: 5px 0 10px;
+  }
+
+  @media (max-width: 650px) {
+    .city-grid {
+      grid-template-columns: 1fr;
+    }
+  }
 
   .field label {
     display: block;
@@ -422,21 +492,35 @@
           <input id="pickupMax" type="number" min="1" max="240" value="30">
         </div>
       </div>
-      <h2>Liefergebiet und Preise</h2>
-      <div class="settings-grid">
-        <div class="field">
-          <label for="deliveryArea">Liefergebiet</label>
-          <input id="deliveryArea" type="text" placeholder="z. B. Viernheim, Heddesheim">
-        </div>
-        <div class="field">
-          <label for="minOrder">Mindestbestellwert (€)</label>
-          <input id="minOrder" type="number" min="0" step="0.50" value="12">
-        </div>
-        <div class="field">
-          <label for="deliveryFee">Liefergebühr (€)</label>
-          <input id="deliveryFee" type="number" min="0" step="0.50" value="0">
-        </div>
-      </div>
+      
+    <h2>Liefergebiete und Preise</h2>
+<p class="muted small">Für jede Stadt eigene Preise festlegen.</p>
+
+<div class="city-grid">
+  <div class="city-card">
+    <h3>Viernheim</h3>
+    <label for="minViernheim">Mindestbestellwert (€)</label>
+    <input id="minViernheim" type="number" min="0" step="0.50" value="12">
+    <label for="feeViernheim">Liefergebühr (€)</label>
+    <input id="feeViernheim" type="number" min="0" step="0.50" placeholder="Noch festlegen">
+  </div>
+
+  <div class="city-card">
+    <h3>Mannheim</h3>
+    <label for="minMannheim">Mindestbestellwert (€)</label>
+    <input id="minMannheim" type="number" min="0" step="0.50" value="20">
+    <label for="feeMannheim">Liefergebühr (€)</label>
+    <input id="feeMannheim" type="number" min="0" step="0.50" placeholder="Noch festlegen">
+  </div>
+
+  <div class="city-card">
+    <h3>Heddesheim</h3>
+    <label for="minHeddesheim">Mindestbestellwert (€)</label>
+    <input id="minHeddesheim" type="number" min="0" step="0.50" value="15">
+    <label for="feeHeddesheim">Liefergebühr (€)</label>
+    <input id="feeHeddesheim" type="number" min="0" step="0.50" placeholder="Noch festlegen">
+  </div>
+</div>
       <h3>Zahlungsarten</h3>
       <div class="checks">
         <label><input type="checkbox" id="payOnline" checked> Online bezahlen</label>
