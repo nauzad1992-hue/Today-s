@@ -224,18 +224,28 @@
 function alarmTon() {
   if (!alarmAktiviert || !audioContext) return;
 
-  const oscillator = audioContext.createOscillator();
-  const gain = audioContext.createGain();
+  const jetzt = audioContext.currentTime;
 
-  oscillator.connect(gain);
-  gain.connect(audioContext.destination);
+  [0, 0.35].forEach((abstand) => {
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
 
-  oscillator.frequency.value = 880;
-  gain.gain.value = 0.2;
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
 
-  oscillator.start();
-  oscillator.stop(audioContext.currentTime + 0.4);
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(1046.5, jetzt + abstand);
+
+    gain.gain.setValueAtTime(0.001, jetzt + abstand);
+    gain.gain.linearRampToValueAtTime(0.2, jetzt + abstand + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.001, jetzt + abstand + 0.3);
+
+    oscillator.start(jetzt + abstand);
+    oscillator.stop(jetzt + abstand + 0.32);
+  });
 }
+
+
   
 function safe(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
