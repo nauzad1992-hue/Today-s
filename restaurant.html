@@ -469,17 +469,25 @@ ordersBox.innerHTML = "";
           data-status="unterwegs">
           Unterwegs
         </button>
+        
+<button data-id="${safe(order.id)}"
+  data-status="fertig">
+  Bestellung fertig
+</button>
 
-        <button data-id="${safe(order.id)}"
-          data-status="fertig">
-          Bestellung fertig
-        </button>
-
-        <button class="danger"
-          data-id="${safe(order.id)}"
-          data-status="abgelehnt">
-          Ablehnen
-        </button>
+${order.bestellstatus === "fertig" ? `
+<button data-id="${safe(order.id)}"
+  data-status="in_zubereitung">
+  Zurück zu Zubereiten
+</button>
+` : ""}
+                         
+<button class="danger"
+  data-id="${safe(order.id)}"
+  data-status="abgelehnt">
+  Ablehnen
+</button>
+    
       `;
 
       bereich.appendChild(card);
@@ -511,6 +519,9 @@ ordersBox.addEventListener("click", async event => {
   if (status === "fertig") {
     updateData.fertig_am = new Date().toISOString();
   }
+  if (status === "in_zubereitung") {
+  updateData.fertig_am = null;
+}
 
   const { error } = await db
     .from("bestellungen")
