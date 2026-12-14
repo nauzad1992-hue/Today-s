@@ -538,6 +538,8 @@ ordersBox.addEventListener("click", async event => {
 
   message.textContent =
     "Bestellstatus wurde aktualisiert.";
+  
+  document.getElementById("refresh").addEventListener("click", loadOrders);
 
   await loadOrders();
 });
