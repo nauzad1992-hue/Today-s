@@ -921,8 +921,26 @@ async function loadOrders() {
       "Fehler beim Laden der Bestellungen: " + error.message;
     return;
   }
+const jetzt = Date.now();
+const zwoelfStunden = 12 * 60 * 60 * 1000;
 
-  const aktuelleBestellungen = orders || [];
+const aktuelleBestellungen = (orders || []).filter(order => {
+  if (
+    order.bestellstatus !== "fertig" &&
+    order.bestellstatus !== "abgelehnt"
+  ) {
+    return true;
+  }
+
+  const zeitpunkt = order.bestellstatus === "fertig"
+    ? (order.fertig_am || order.erstellt_am)
+    : order.erstellt_am;
+
+  if (!zeitpunkt) return false;
+
+  return jetzt - new Date(zeitpunkt).getTime() < zwoelfStunden;
+});
+  
 
   if (ersterAbruf) {
     aktuelleBestellungen.forEach(order =>
@@ -1004,7 +1022,6 @@ async function loadOrders() {
     historie: []
   };
 
-  const zwoelfStunden = 12 * 60 * 60 * 1000;
 
   aktuelleBestellungen.forEach(order => {
     if (order.bestellstatus === "abgelehnt") {
