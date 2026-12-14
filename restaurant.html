@@ -215,7 +215,9 @@
   let alarmIntervall = null;
   let alarmBestellungen = new Set();
   let abrufIntervall = null;
+  let letzteAnzeige = "";
 
+  
   let audioContext = null;
   
 
@@ -290,7 +292,7 @@ async function loadOrders() {
     message.textContent = "Bestellungen werden geladen...";
   }
 
-  ordersBox.innerHTML = "";
+ 
 
   const { data: orders, error } = await db
     .from("bestellungen")
@@ -357,7 +359,18 @@ async function loadOrders() {
 
     positions = data || [];
   }
+const neueAnzeige = JSON.stringify({
+  orders: aktuelleBestellungen,
+  positions: positions
+});
 
+if (neueAnzeige === letzteAnzeige) {
+  return;
+}
+
+letzteAnzeige = neueAnzeige;
+ordersBox.innerHTML = "";
+  
   const gruppen = {
     zubereiten: [],
     uebergabe: [],
