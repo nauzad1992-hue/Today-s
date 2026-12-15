@@ -307,7 +307,9 @@
       display: none;
       box-shadow: 0 4px 20px #0008;
       cursor: pointer;
-    }    .basket-overlay {
+    }
+
+    .basket-overlay {
       display: none;
       position: fixed;
       inset: 0;
@@ -460,8 +462,7 @@
       color: #888;
       border-top: 1px solid #292929;
     }
-
-    /* Überarbeitetes Design */
+        /* Überarbeitetes Design */
     :root {
       color-scheme: dark;
       --td-bg: #101214;
@@ -688,7 +689,8 @@
       .quantity-controls { gap: 6px; }
     }
   </style>
-</head><body>
+</head>
+<body>
 
 <header>
   <h1>Today's Delivery</h1>
@@ -826,7 +828,6 @@
 </main>
 
 <footer>© 2026 Today's Delivery</footer>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
@@ -886,15 +887,7 @@
 
       const inhalt = document.createElement('div');
       inhalt.className = 'restaurant-content';
- 
-    
-      if (restaurant.name.toLowerCase().includes('hi döner')) {
-        bild.src = 'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=900';
-        bild.alt = 'Dönergericht von HI DÖNER';
-      } else {
-        bild.src = 'https://images.unsplash.com/photo-1547592180-85f173990554?w=900';
-        bild.alt = 'Gericht des Restaurants';
-      }
+
       const name = document.createElement('h3');
       name.textContent = restaurant.name;
 
@@ -969,18 +962,14 @@
     nav.textContent = 'Kategorien werden geladen ...';
     inhalt.textContent = 'Speisekarte wird geladen ...';
 
-  const { data: artikel, error } = await db
-  .from('speisekarten')
-  .select('id, artikelname, preis, kategorie, beschreibung, preis_ab')
-  .eq('restaurant_id', aktuellesRestaurant.id)
-  .eq('verfuegbar', true)
-  .order('kategorie')
-  .order('artikelname');
+    const { data: artikel, error } = await db
+      .from('speisekarten')
+      .select('id, artikelname, preis, kategorie, beschreibung, preis_ab')
+      .eq('restaurant_id', aktuellesRestaurant.id)
+      .eq('verfuegbar', true)
+      .order('kategorie')
+      .order('artikelname');
 
-console.log('Restaurant-ID:', aktuellesRestaurant?.id);
-console.log('Speiseartikel:', artikel);
-console.log('Abfragefehler:', error);
-    
     if (error) {
       console.error(error);
       nav.textContent = '';
@@ -1074,7 +1063,9 @@ console.log('Abfragefehler:', error);
 
     speisekarteGeladen = true;
     menuArea.scrollIntoView({ behavior: 'smooth' });
-  }  function artikelHinzufuegen(item) {
+  }
+
+  function artikelHinzufuegen(item) {
     const id = String(item.id);
 
     if (!warenkorb[id]) {
@@ -1090,7 +1081,7 @@ console.log('Abfragefehler:', error);
     warenkorbAktualisieren();
   }
 
-  function mengeAendern(id, aenderung) {
+    function mengeAendern(id, aenderung) {
     if (!warenkorb[id]) return;
 
     warenkorb[id].menge += aenderung;
@@ -1335,6 +1326,7 @@ console.log('Abfragefehler:', error);
           : 'none';
     });
   }
+
   lieferadresseAnzeigen();
   restaurantsLaden();
 </script>
