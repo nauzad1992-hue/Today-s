@@ -3,18 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Restaurant-Partnerbereich | Today's Delivery</title>
+<title>Today's Delivery – Restaurantbereich</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root {
-  --bg:#101113;
-  --panel:#191b1e;
-  --light:#202327;
-  --border:#303438;
-  --green:#39c875;
+  --bg:#101214;
+  --panel:#1b1f21;
+  --panel2:#24292b;
+  --line:#343b3d;
+  --green:#39d982;
   --text:#f5f6f5;
-  --muted:#a4aaa6;
+  --muted:#aeb8b2;
   --red:#df6262;
   --yellow:#e6bd58;
 }
@@ -24,358 +24,602 @@ body {
   font-family:Arial,sans-serif;
   background:var(--bg);
   color:var(--text);
-  font-size:13px;
+  font-size:14px;
 }
-header {
-  background:#17191b;
-  border-bottom:1px solid var(--border);
-  padding:12px 20px;
+button,input,select,textarea { font:inherit; }
+button {
+  border:0;
+  border-radius:8px;
+  padding:10px 14px;
+  background:var(--green);
+  color:#07140c;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:disabled { opacity:.5; cursor:not-allowed; }
+button.secondary { background:#343b3d; color:white; }
+button.danger { background:#8d3438; color:white; }
+input,select,textarea {
+  width:100%;
+  min-width:0;
+  padding:11px;
+  margin:5px 0 12px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:#111516;
+  color:var(--text);
+}
+input:focus,select:focus,textarea:focus {
+  outline:1px solid var(--green);
+}
+label {
+  display:block;
+  color:#dce2de;
+  font-size:12px;
+  font-weight:bold;
+}
+.hidden { display:none!important; }
+.muted { color:var(--muted); }
+.small { font-size:12px; }
+.success { color:var(--green); }
+.error { color:#ff8585; }
+
+#login {
+  width:min(420px,calc(100% - 30px));
+  margin:70px auto;
+  padding:25px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+}
+#login h1 { color:var(--green); margin-top:0; }
+
+.app { min-height:100vh; }
+.topbar {
+  height:64px;
+  position:sticky;
+  top:0;
+  z-index:20;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 22px;
+  background:#090b0c;
+  border-bottom:1px solid var(--line);
+}
+.brand {
+  color:var(--green);
+  font-size:21px;
+  font-weight:800;
+}
+.topbar-right {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.layout {
+  display:grid;
+  grid-template-columns:230px minmax(0,1fr);
+  min-height:calc(100vh - 64px);
+}
+.sidebar {
+  padding:20px 13px;
+  background:#15191a;
+  border-right:1px solid var(--line);
+}
+.restaurant-label {
+  padding:12px;
+  margin-bottom:18px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:10px;
+}
+.restaurant-label strong {
+  display:block;
+  margin-bottom:5px;
+  color:var(--green);
+}
+.nav-title {
+  margin:20px 10px 8px;
+  color:#77817b;
+  font-size:10px;
+  font-weight:bold;
+  letter-spacing:1px;
+  text-transform:uppercase;
+}
+.nav-button {
+  display:block;
+  width:100%;
+  margin:4px 0;
+  padding:12px;
+  text-align:left;
+  color:#dce2de;
+  background:transparent;
+  border-radius:8px;
+  font-weight:normal;
+}
+.nav-button:hover,.nav-button.active {
+  background:#26342c;
+  color:var(--green);
+}
+.main {
+  width:100%;
+  max-width:1400px;
+  padding:25px;
+  margin:0 auto;
+  min-width:0;
+}
+.page { display:none; }
+.page.active { display:block; }
+.page-heading {
   display:flex;
   justify-content:space-between;
   align-items:center;
-  gap:10px;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:20px;
 }
-header h1 {
+.page-heading h1 {
   margin:0;
-  color:var(--green);
-  font-size:20px;
+  font-size:25px;
 }
-header p {
-  margin:3px 0 0;
+.card {
+  padding:18px;
+  margin-bottom:16px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+}
+.card h2 { margin:0 0 13px; font-size:18px; }
+.card h3 { margin:0 0 10px; font-size:15px; }
+.stats {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+  margin-bottom:18px;
+}
+.stat {
+  padding:17px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+}
+.stat span {
+  display:block;
   color:var(--muted);
   font-size:12px;
 }
-main {
-  max-width:1100px;
-  margin:auto;
-  padding:14px;
-}
-h2 {
-  font-size:17px;
-  margin:0 0 9px;
-}
-h3 {
-  font-size:14px;
-  margin:10px 0 7px;
-}
-p { line-height:1.4; }
-.card {
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:13px;
-  margin-bottom:10px;
-}
-input,select,textarea {
+.stat strong {
   display:block;
-  width:100%;
-  min-width:0;
-  padding:8px;
-  margin:5px 0 8px;
-  border:1px solid #41464a;
-  border-radius:6px;
-  background:#111315;
-  color:var(--text);
-  font-size:13px;
-}
-input:focus,select:focus,textarea:focus {
-  outline:none;
-  border-color:var(--green);
-}
-input[type="checkbox"] {
-  width:auto;
-  display:inline-block;
-  margin:0 6px 0 0;
-  accent-color:var(--green);
-}
-button {
-  background:var(--green);
-  color:#102017;
-  border:0;
-  padding:8px 12px;
-  border-radius:6px;
-  font-weight:bold;
-  font-size:12px;
-  cursor:pointer;
-  margin:3px 4px 3px 0;
-}
-button:hover { filter:brightness(1.08); }
-button:disabled { opacity:.5; cursor:not-allowed; }
-button.secondary { background:#343a3e; color:white; }
-button.danger { background:#8d3438; color:white; }
-.hidden { display:none!important; }
-.muted { color:var(--muted); }
-.small { font-size:11px; }
-.success { color:var(--green); }
-.error { color:#ff8585; }
-.settings-grid {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:7px 12px;
-}
-.field label,.city-card label {
-  display:block;
-  font-size:11px;
-  font-weight:bold;
-  color:#e1e5e2;
-}
-.field input { margin-bottom:3px; }
-.city-grid {
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:9px;
-}
-.city-card {
-  background:var(--light);
-  border:1px solid var(--border);
-  border-radius:8px;
-  padding:10px;
-  min-width:0;
-}
-.city-card h3 {
+  margin-top:8px;
+  font-size:25px;
   color:var(--green);
-  margin:0 0 8px;
 }
-.city-card input { margin:4px 0 8px; }
 .status-line {
   display:flex;
-  flex-wrap:wrap;
   align-items:center;
-  gap:8px;
-  padding:8px 10px;
-  border:1px solid var(--border);
-  border-radius:7px;
-  background:#111315;
-  margin:8px 0;
+  flex-wrap:wrap;
+  gap:9px;
+  padding:11px;
+  background:#111516;
+  border:1px solid var(--line);
+  border-radius:8px;
 }
 .status-dot {
-  width:9px;
-  height:9px;
+  width:10px;
+  height:10px;
   border-radius:50%;
-  display:inline-block;
-  background:#849188;
+  background:var(--red);
 }
-.status-dot.online {
-  background:var(--green);
-  box-shadow:0 0 7px rgba(57,200,117,.5);
-}
+.status-dot.online { background:var(--green); }
 .status-dot.paused { background:var(--yellow); }
-.status-dot.offline { background:var(--red); }
-.checks {
+
+.order-tabs,.menu-tabs {
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:4px 0 14px;
+}
+.order-tabs button,.menu-tabs button {
+  flex-shrink:0;
+  background:#303739;
+  color:white;
+}
+.order-tabs button.active,.menu-tabs button.active {
+  background:var(--green);
+  color:#07140c;
+}
+.order-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:12px;
+}
+.order-card {
+  padding:15px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-left:4px solid var(--green);
+  border-radius:10px;
+}
+.order-card h3 { margin:0 0 10px; color:var(--green); }
+.order-card p { margin:6px 0; line-height:1.4; }
+.order-card ul { padding-left:20px; line-height:1.6; }
+.order-actions {
   display:flex;
   flex-wrap:wrap;
-  gap:8px 16px;
-  margin:8px 0 10px;
+  gap:6px;
+  margin-top:12px;
 }
-.checks label {
-  display:inline-flex;
+.order-actions button { font-size:12px; }
+
+.menu-toolbar {
+  display:grid;
+  grid-template-columns:minmax(180px,1fr) minmax(160px,240px) auto;
+  gap:10px;
   align-items:center;
-  font-size:12px;
 }
+.menu-toolbar input,.menu-toolbar select { margin:0; }
+.menu-list {
+  display:grid;
+  gap:9px;
+  margin-top:15px;
+}
+.menu-item {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:12px;
+  align-items:center;
+  padding:14px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:10px;
+}
+.menu-item strong { display:block; margin-bottom:5px; }
+.menu-item .price { color:var(--green); font-weight:bold; }
+.menu-item .description { color:var(--muted); font-size:12px; }
+.menu-item-actions {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+  gap:6px;
+}
+.menu-item-actions button { font-size:12px; }
+.unavailable { opacity:.55; }
+
+.form-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0 14px;
+}
+.form-full { grid-column:1/-1; }
+.check-row {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:8px 0 14px;
+}
+.check-row input {
+  width:auto;
+  margin:0;
+  accent-color:var(--green);
+}
+.settings-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+}
+.city-card {
+  padding:13px;
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:9px;
+}
+.city-card h3 { color:var(--green); }
+
 .hours-row {
   display:grid;
-  grid-template-columns:90px 1fr 1fr 85px;
-  gap:7px;
+  grid-template-columns:90px 1fr 1fr 110px;
+  gap:8px;
   align-items:center;
-  border-bottom:1px solid var(--border);
-  padding:4px 0;
+  padding:5px 0;
+  border-bottom:1px solid var(--line);
+}
+.hours-row input { margin:3px 0; }
+.hours-row .check-row { margin:0; }
+
+.message {
+  min-height:18px;
+  margin-top:8px;
   font-size:12px;
 }
-.hours-row input {
-  margin:2px 0;
-  padding:6px;
-}
-.hours-row label { white-space:nowrap; }
-hr {
-  border:0;
-  border-top:1px solid var(--border);
-  margin:11px 0;
-}
-.order {
-  border-left:3px solid var(--green);
-  background:var(--light);
-}
-.order h3 {
-  margin-top:0;
-  color:var(--green);
-}
-.order p { margin:5px 0; }
-.order li { margin:4px 0; }
+.mobile-nav { display:none; }
 footer {
+  padding:20px;
   text-align:center;
-  color:#777e79;
-  padding:15px;
+  color:#737d77;
   font-size:11px;
 }
-@media(max-width:650px) {
-  main { padding:10px; }
-  header { padding:11px 13px; }
-  header h1 { font-size:18px; }
-  .card { padding:11px; }
-  .city-grid { grid-template-columns:1fr; }
+
+@media(max-width:850px) {
+  .layout { grid-template-columns:1fr; }
+  .sidebar { display:none; }
+  .main { padding:17px 14px 90px; }
+  .mobile-nav {
+    position:fixed;
+    z-index:30;
+    bottom:0;
+    left:0;
+    right:0;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:3px;
+    padding:8px 5px;
+    background:#090b0c;
+    border-top:1px solid var(--line);
+  }
+  .mobile-nav button {
+    padding:10px 3px;
+    background:transparent;
+    color:#cbd2cd;
+    font-size:11px;
+  }
+  .mobile-nav button.active { color:var(--green); }
+  .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .settings-grid { grid-template-columns:1fr; }
+}
+@media(max-width:560px) {
+  .topbar { padding:0 13px; }
+  .brand { font-size:18px; }
+  .topbar-right .small { display:none; }
+  .main { padding:14px 10px 90px; }
+  .card { padding:14px; }
+  .menu-toolbar { grid-template-columns:1fr; }
+  .menu-item { grid-template-columns:1fr; }
+  .menu-item-actions { justify-content:flex-start; }
+  .form-grid { grid-template-columns:1fr; }
+  .form-full { grid-column:auto; }
   .hours-row {
     grid-template-columns:70px 1fr 1fr;
-    gap:4px;
   }
-  .hours-row .closed-label { grid-column:2/4; }
-}
-@media(max-width:380px) {
-  .settings-grid { grid-template-columns:1fr; }
+  .hours-row .check-row { grid-column:2/4; }
 }
 </style>
 </head>
-
 <body>
-<header>
-  <div>
-    <h1>Today's Delivery</h1>
-    <p>Restaurant-Partnerbereich</p>
+
+<section id="login">
+  <h1>Today's Delivery</h1>
+  <h2>Restaurant-Anmeldung</h2>
+  <p class="muted">Melde dich mit deinem Restaurant-Konto an.</p>
+  <form id="loginForm">
+    <label for="email">E-Mail-Adresse</label>
+    <input id="email" type="email" required autocomplete="username">
+    <label for="password">Passwort</label>
+    <input id="password" type="password" required autocomplete="current-password">
+    <button type="submit">Anmelden</button>
+  </form>
+  <p id="loginMessage" class="message error"></p>
+</section>
+
+<div id="app" class="app hidden">
+  <header class="topbar">
+    <div class="brand">Today's Delivery</div>
+    <div class="topbar-right">
+      <span id="topRestaurantName" class="small muted">Restaurant</span>
+      <button id="logout" class="secondary">Abmelden</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="restaurant-label">
+        <strong id="sideRestaurantName">Restaurant</strong>
+        <span class="muted small">Partnerbereich</span>
+      </div>
+
+      <div class="nav-title">Übersicht</div>
+      <button class="nav-button active" data-page="ordersPage">▦ Bestellungen</button>
+      <button class="nav-button" data-page="menuPage">☷ Speisekarte</button>
+
+      <div class="nav-title">Restaurant</div>
+      <button class="nav-button" data-page="statusPage">◉ Restaurant-Status</button>
+      <button class="nav-button" data-page="settingsPage">⚙ Einstellungen</button>
+      <button class="nav-button" data-page="hoursPage">◷ Öffnungszeiten</button>
+    </aside>
+
+    <main class="main">
+      <section id="ordersPage" class="page active">
+        <div class="page-heading">
+          <div>
+            <h1>Bestellungen</h1>
+            <p class="muted">Neue Bestellungen und laufende Aufträge.</p>
+          </div>
+          <div>
+            <button id="enableAlarm">Ton aktivieren</button>
+            <button id="refreshOrders" class="secondary">Aktualisieren</button>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><span>Neue Bestellungen</span><strong id="countNew">0</strong></div>
+          <div class="stat"><span>In Bearbeitung</span><strong id="countPreparing">0</strong></div>
+          <div class="stat"><span>Unterwegs</span><strong id="countDelivery">0</strong></div>
+          <div class="stat"><span>Abholbereit / Fertig</span><strong id="countReady">0</strong></div>
+        </div>
+
+        <div class="card">
+          <div class="status-line">
+            <span id="statusDot" class="status-dot"></span>
+            <strong id="restaurantStatus">Status wird geladen …</strong>
+            <span id="pauseInfo" class="muted small"></span>
+          </div>
+          <p id="ordersMessage" class="message muted">Bestellungen werden geladen …</p>
+        </div>
+
+        <div class="order-tabs">
+          <button class="active" data-order-filter="alle">Alle</button>
+          <button data-order-filter="neu">Neu</button>
+          <button data-order-filter="bearbeitung">In Bearbeitung</button>
+          <button data-order-filter="unterwegs">In Lieferung</button>
+          <button data-order-filter="fertig">Abholbereit / Fertig</button>
+        </div>
+        <div id="ordersList" class="order-grid"></div>
+      </section>
+
+      <section id="menuPage" class="page">
+        <div class="page-heading">
+          <div>
+            <h1>Speisekarte</h1>
+            <p class="muted">Gerichte, Preise und Verfügbarkeit verwalten.</p>
+          </div>
+          <button id="addMenuItem">+ Gericht hinzufügen</button>
+        </div>
+        <div class="card">
+          <div class="menu-toolbar">
+            <input id="menuSearch" type="search" placeholder="Gericht suchen …">
+            <select id="categoryFilter">
+              <option value="">Alle Kategorien</option>
+            </select>
+            <button id="reloadMenu" class="secondary">Neu laden</button>
+          </div>
+          <p id="menuMessage" class="message muted"></p>
+          <div id="menuList" class="menu-list"></div>
+        </div>
+      </section>
+
+      <section id="statusPage" class="page">
+        <div class="page-heading">
+          <h1>Restaurant-Status</h1>
+        </div>
+        <div class="card">
+          <h2>Online oder Offline</h2>
+          <p class="muted">Wenn du offline bist, können Kunden keine neuen Bestellungen aufgeben.</p>
+          <button id="goOnline">Jetzt online</button>
+          <button id="goOffline" class="danger">Offline schalten</button>
+          <hr>
+          <h3>Vorübergehend pausieren</h3>
+          <label for="pauseDuration">Pause für</label>
+          <select id="pauseDuration">
+            <option value="15">15 Minuten</option>
+            <option value="30" selected>30 Minuten</option>
+            <option value="60">60 Minuten</option>
+            <option value="manual">Bis ich es manuell wieder öffne</option>
+          </select>
+          <button id="startPause" class="secondary">Pause starten</button>
+          <p id="statusMessage" class="message muted"></p>
+        </div>
+      </section>
+
+      <section id="settingsPage" class="page">
+        <div class="page-heading"><h1>Einstellungen</h1></div>
+        <div class="card">
+          <h2>Liefer- und Abholzeiten</h2>
+          <div class="form-grid">
+            <div><label for="deliveryMin">Lieferzeit von (Minuten)</label><input id="deliveryMin" type="number" min="1" max="240" value="30"></div>
+            <div><label for="deliveryMax">Lieferzeit bis (Minuten)</label><input id="deliveryMax" type="number" min="1" max="240" value="60"></div>
+            <div><label for="pickupMin">Abholzeit von (Minuten)</label><input id="pickupMin" type="number" min="1" max="240" value="15"></div>
+            <div><label for="pickupMax">Abholzeit bis (Minuten)</label><input id="pickupMax" type="number" min="1" max="240" value="30"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Liefergebiete und Preise</h2>
+          <div class="settings-grid">
+            <div class="city-card">
+              <h3>Viernheim</h3>
+              <label for="minViernheim">Mindestbestellwert (€)</label>
+              <input id="minViernheim" type="number" min="0" step="0.50" value="12">
+              <label for="feeViernheim">Liefergebühr (€)</label>
+              <input id="feeViernheim" type="number" min="0" step="0.50">
+            </div>
+            <div class="city-card">
+              <h3>Mannheim</h3>
+              <label for="minMannheim">Mindestbestellwert (€)</label>
+              <input id="minMannheim" type="number" min="0" step="0.50" value="20">
+              <label for="feeMannheim">Liefergebühr (€)</label>
+              <input id="feeMannheim" type="number" min="0" step="0.50">
+            </div>
+            <div class="city-card">
+              <h3>Heddesheim</h3>
+              <label for="minHeddesheim">Mindestbestellwert (€)</label>
+              <input id="minHeddesheim" type="number" min="0" step="0.50" value="15">
+              <label for="feeHeddesheim">Liefergebühr (€)</label>
+              <input id="feeHeddesheim" type="number" min="0" step="0.50">
+            </div>
+          </div>
+          <h3>Zahlungsarten</h3>
+          <div class="check-row"><input type="checkbox" id="payOnline" checked><label for="payOnline">Online bezahlen</label></div>
+          <div class="check-row"><input type="checkbox" id="payCash" checked><label for="payCash">Bar bezahlen</label></div>
+          <div class="check-row"><input type="checkbox" id="payCard" checked><label for="payCard">Mit Karte vor Ort</label></div>
+          <button id="saveSettings">Einstellungen speichern</button>
+          <p id="settingsMessage" class="message muted"></p>
+        </div>
+      </section>
+
+      <section id="hoursPage" class="page">
+        <div class="page-heading"><h1>Öffnungszeiten</h1></div>
+        <div class="card">
+          <p class="muted">Diese Zeiten dienen zur Information. Sie schalten dein Restaurant nicht automatisch online oder offline.</p>
+          <div id="openingHours"></div>
+          <button id="saveHours">Öffnungszeiten speichern</button>
+          <p id="hoursMessage" class="message muted"></p>
+        </div>
+      </section>
+    </main>
   </div>
-  <button id="logout" class="secondary hidden">Abmelden</button>
-</header>
 
-<main>
-  <section id="login" class="card">
-    <h2>Restaurant-Anmeldung</h2>
-    <p class="muted">Melde dich mit deinem Restaurant-Konto an.</p>
-    <form id="loginForm">
-      <input id="email" type="email" placeholder="E-Mail-Adresse" required>
-      <input id="password" type="password" placeholder="Passwort" required>
-      <button type="submit">Anmelden</button>
+  <nav class="mobile-nav">
+    <button class="active" data-page="ordersPage">Bestellungen</button>
+    <button data-page="menuPage">Speisekarte</button>
+    <button data-page="statusPage">Status</button>
+    <button data-page="settingsPage">Einstellungen</button>
+  </nav>
+</div>
+
+<!-- Dialog zum Hinzufügen und Bearbeiten eines Gerichts -->
+<div id="menuDialog" class="hidden" style="position:fixed;inset:0;z-index:50;background:#000b;padding:15px;overflow:auto;">
+  <div class="card" style="max-width:520px;margin:35px auto;background:#1b1f21;">
+    <h2 id="menuDialogTitle">Gericht hinzufügen</h2>
+    <form id="menuForm">
+      <input id="menuItemId" type="hidden">
+      <label for="itemName">Name des Gerichts</label>
+      <input id="itemName" maxlength="160" required>
+      <label for="itemPrice">Preis (€)</label>
+      <input id="itemPrice" type="number" min="0" step="0.01" required>
+      <label for="itemCategory">Kategorie</label>
+      <input id="itemCategory" maxlength="100" list="categorySuggestions" required>
+      <datalist id="categorySuggestions"></datalist>
+      <label for="itemDescription">Beschreibung</label>
+      <textarea id="itemDescription" rows="3" maxlength="1000"></textarea>
+      <div class="check-row">
+        <input type="checkbox" id="itemAvailable" checked>
+        <label for="itemAvailable">Gericht ist verfügbar</label>
+      </div>
+      <button type="submit">Speichern</button>
+      <button type="button" id="cancelMenuDialog" class="secondary">Abbrechen</button>
+      <p id="menuFormMessage" class="message"></p>
     </form>
-    <p id="loginMessage" class="error"></p>
-  </section>
-
-  <section id="dashboard" class="hidden">
-    <div class="card">
-      <h2 id="restaurantName">Restaurant</h2>
-      <div class="status-line">
-        <span id="statusDot" class="status-dot offline"></span>
-        <strong id="restaurantStatus">Status wird geladen …</strong>
-        <span id="pauseInfo" class="muted small"></span>
-      </div>
-      <p class="muted">Du entscheidest selbst, wann dein Restaurant online oder offline ist. Die Öffnungszeiten schließen dein Restaurant nicht automatisch.</p>
-      <button id="enableAlarm">Ton aktivieren</button>
-      <button id="refresh" class="secondary">Bestellungen aktualisieren</button>
-      <p id="message" class="muted"></p>
-    </div>
-
-    <div class="card">
-      <h2>Restaurant-Status</h2>
-      <p class="muted">Schalte dein Restaurant manuell online oder offline.</p>
-      <button id="goOnline">Jetzt online</button>
-      <button id="goOffline" class="danger">Offline schalten</button>
-      <hr>
-      <h3>Vorübergehend pausieren</h3>
-      <p class="muted small">Während der Pause können keine neuen Bestellungen angenommen werden. Nach einer zeitlich begrenzten Pause wird dein Restaurant automatisch wieder online geschaltet.</p>
-      <label for="pauseDuration">Pause für</label>
-      <select id="pauseDuration">
-        <option value="15">15 Minuten</option>
-        <option value="30" selected>30 Minuten</option>
-        <option value="60">60 Minuten</option>
-        <option value="manual">Bis ich es manuell wieder öffne</option>
-      </select>
-      <button id="startPause" class="secondary">Pause starten</button>
-      <p id="statusMessage" class="muted small"></p>
-    </div>
-
-    <div class="card">
-      <h2>Liefer- und Abholzeiten</h2>
-      <p class="muted small">Diese Zeiten sehen Kunden auf deiner Bestellseite.</p>
-      <div class="settings-grid">
-        <div class="field">
-          <label for="deliveryMin">Lieferzeit von (Minuten)</label>
-          <input id="deliveryMin" type="number" min="1" max="240" value="30">
-        </div>
-        <div class="field">
-          <label for="deliveryMax">Lieferzeit bis (Minuten)</label>
-          <input id="deliveryMax" type="number" min="1" max="240" value="60">
-        </div>
-        <div class="field">
-          <label for="pickupMin">Abholzeit von (Minuten)</label>
-          <input id="pickupMin" type="number" min="1" max="240" value="15">
-        </div>
-        <div class="field">
-          <label for="pickupMax">Abholzeit bis (Minuten)</label>
-          <input id="pickupMax" type="number" min="1" max="240" value="30">
-        </div>
-      </div>
-
-      <hr>
-      <h2>Liefergebiete und Preise</h2>
-      <p class="muted small">Für jede Stadt eigene Preise festlegen.</p>
-      <div class="city-grid">
-        <div class="city-card">
-          <h3>Viernheim</h3>
-          <label for="minViernheim">Mindestbestellwert (€)</label>
-          <input id="minViernheim" type="number" min="0" step="0.50" value="12">
-          <label for="feeViernheim">Liefergebühr (€)</label>
-          <input id="feeViernheim" type="number" min="0" step="0.50" placeholder="Noch festlegen">
-        </div>
-        <div class="city-card">
-          <h3>Mannheim</h3>
-          <label for="minMannheim">Mindestbestellwert (€)</label>
-          <input id="minMannheim" type="number" min="0" step="0.50" value="20">
-          <label for="feeMannheim">Liefergebühr (€)</label>
-          <input id="feeMannheim" type="number" min="0" step="0.50" placeholder="Noch festlegen">
-        </div>
-        <div class="city-card">
-          <h3>Heddesheim</h3>
-          <label for="minHeddesheim">Mindestbestellwert (€)</label>
-          <input id="minHeddesheim" type="number" min="0" step="0.50" value="15">
-          <label for="feeHeddesheim">Liefergebühr (€)</label>
-          <input id="feeHeddesheim" type="number" min="0" step="0.50" placeholder="Noch festlegen">
-        </div>
-      </div>
-
-      <h3>Zahlungsarten</h3>
-      <div class="checks">
-        <label><input type="checkbox" id="payOnline" checked> Online bezahlen</label>
-        <label><input type="checkbox" id="payCash" checked> Bar bezahlen</label>
-        <label><input type="checkbox" id="payCard" checked> Mit Karte vor Ort</label>
-      </div>
-      <button id="saveSettings">Einstellungen speichern</button>
-      <p id="settingsMessage" class="muted small"></p>
-    </div>
-
-    <div class="card">
-      <h2>Öffnungszeiten (nur Information)</h2>
-      <p class="muted small">Diese Zeiten schalten dein Restaurant nicht automatisch online oder offline.</p>
-      <div id="openingHours"></div>
-      <button id="saveHours" class="secondary">Öffnungszeiten speichern</button>
-      <p id="hoursMessage" class="muted small"></p>
-    </div>
-
-    <h2>Deine Bestellungen</h2>
-    <div id="orders"></div>
-  </section>
-</main>
+  </div>
+</div>
 
 <footer>© 2026 Today's Delivery</footer>
-
-<script>
-
+  <script>
 const SUPABASE_URL = "https://jixaweqwpftandbqtpxf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_th-B1pPaF8_ppzeTIfAUqA_YqsbjJ4Z";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const loginSection = document.getElementById("login");
-const dashboard = document.getElementById("dashboard");
-const loginMessage = document.getElementById("loginMessage");
-const message = document.getElementById("message");
-const ordersBox = document.getElementById("orders");
-const logoutButton = document.getElementById("logout");
-
 let restaurant = null;
-let bekannteBestellungen = new Set();
-let alarmAktiviert = false;
-let ersterAbruf = true;
-let alarmIntervall = null;
-let alarmBestellungen = new Set();
-let abrufIntervall = null;
-let letzteAnzeige = "";
-let audioContext = null;
 let restaurantSettings = null;
+let allOrders = [];
+let allMenuItems = [];
+let orderFilter = "alle";
+let alarmAktiviert = false;
+let audioContext = null;
+let alarmIntervall = null;
+let abrufIntervall = null;
+let bekannteBestellungen = new Set();
+let alarmBestellungen = new Set();
+let ersterAbruf = true;
 
 const weekdays = [
   ["monday", "Montag"],
@@ -388,481 +632,105 @@ const weekdays = [
 ];
 
 const cityDefaults = [
-  { city: "Viernheim", min: 12, fee: null },
-  { city: "Mannheim", min: 20, fee: null },
-  { city: "Heddesheim", min: 15, fee: null }
+  {city:"Viernheim", min:12},
+  {city:"Mannheim", min:20},
+  {city:"Heddesheim", min:15}
 ];
 
-function alarmTon() {
-  if (!alarmAktiviert || !audioContext) return;
+const $ = id => document.getElementById(id);
 
-  const jetzt = audioContext.currentTime;
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#039;"
+  })[c]);
+}
 
-  [0, 0.35].forEach(abstand => {
-    const oscillator = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-
-    oscillator.connect(gain);
-    gain.connect(audioContext.destination);
-
-    oscillator.type = "sine";
-    oscillator.frequency.setValueAtTime(1046.5, jetzt + abstand);
-    gain.gain.setValueAtTime(0.001, jetzt + abstand);
-    gain.gain.linearRampToValueAtTime(0.2, jetzt + abstand + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.001, jetzt + abstand + 0.3);
-
-    oscillator.start(jetzt + abstand);
-    oscillator.stop(jetzt + abstand + 0.32);
+function euro(value) {
+  return Number(value || 0).toLocaleString("de-DE", {
+    style:"currency", currency:"EUR"
   });
 }
 
-function safe(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
-}
-
-function showLogin() {
-  loginSection.classList.remove("hidden");
-  dashboard.classList.add("hidden");
-  logoutButton.classList.add("hidden");
+function setMessage(id, text, type="muted") {
+  const el = $(id);
+  if (!el) return;
+  el.textContent = text;
+  el.className = "message " + type;
 }
 
 function defaultHours() {
-  const result = {};
-
-  weekdays.forEach(([key]) => {
-    result[key] = {
-      open: "11:00",
-      close: "22:00",
-      closed: false
-    };
-  });
-
-  result.monday = {
-    open: "00:00",
-    close: "00:00",
-    closed: true
-  };
-
-  return result;
-}
-
-function renderOpeningHours(hours) {
-  const container = document.getElementById("openingHours");
-  container.innerHTML = "";
-
-  weekdays.forEach(([key, label]) => {
-    const value = hours[key] || {
-      open: "11:00",
-      close: "22:00",
-      closed: false
-    };
-
-    const row = document.createElement("div");
-    row.className = "hours-row";
-
-    row.innerHTML = `
-      <strong>${label}</strong>
-      <input type="time" id="hours-${key}-open"
-        value="${safe(value.open || "11:00")}">
-      <input type="time" id="hours-${key}-close"
-        value="${safe(value.close || "22:00")}">
-      <label class="closed-label">
-        <input type="checkbox" id="hours-${key}-closed"
-          ${value.closed ? "checked" : ""}>
-        Geschlossen
-      </label>
-    `;
-
-    container.appendChild(row);
-  });
-}
-
-function readOpeningHours() {
   const hours = {};
-
   weekdays.forEach(([key]) => {
-    hours[key] = {
-      open: document.getElementById(`hours-${key}-open`).value,
-      close: document.getElementById(`hours-${key}-close`).value,
-      closed: document.getElementById(`hours-${key}-closed`).checked
-    };
+    hours[key] = {open:"11:00", close:"22:00", closed:false};
   });
-
+  hours.monday = {open:"00:00", close:"00:00", closed:true};
   return hours;
 }
 
-function displayRestaurantStatus() {
-  if (!restaurantSettings) return;
-
-  const dot = document.getElementById("statusDot");
-  const status = document.getElementById("restaurantStatus");
-  const pauseInfo = document.getElementById("pauseInfo");
-
-  const pauseUntil = restaurantSettings.pause_until
-    ? new Date(restaurantSettings.pause_until)
-    : null;
-
-  const paused =
-    restaurantSettings.is_online &&
-    pauseUntil &&
-    pauseUntil > new Date();
-
-  dot.className = "status-dot";
-
-  if (paused) {
-    dot.classList.add("paused");
-    status.textContent = "Vorübergehend pausiert";
-    pauseInfo.textContent =
-      "Bis " + pauseUntil.toLocaleTimeString("de-DE", {
-        hour: "2-digit",
-        minute: "2-digit"
-      }) + " Uhr";
-  } else if (restaurantSettings.is_online) {
-    dot.classList.add("online");
-    status.textContent = "Restaurant ist online";
-    pauseInfo.textContent = "";
-  } else {
-    dot.classList.add("offline");
-    status.textContent = "Restaurant ist offline";
-    pauseInfo.textContent = "";
-  }
-}
-
-function getCitySettings() {
-  return [
-    {
-      city: "Viernheim",
-      minId: "minViernheim",
-      feeId: "feeViernheim"
-    },
-    {
-      city: "Mannheim",
-      minId: "minMannheim",
-      feeId: "feeMannheim"
-    },
-    {
-      city: "Heddesheim",
-      minId: "minHeddesheim",
-      feeId: "feeHeddesheim"
-    }
-  ];
-}
-
-async function loadSettings() {
-  if (!restaurant) return false;
-
-  const settingsMessage = document.getElementById("settingsMessage");
-  settingsMessage.textContent = "Einstellungen werden geladen …";
-
-  const { data, error } = await db
-    .from("restaurant_einstellungen")
-    .select("*")
-    .eq("restaurant_id", restaurant.id)
-    .maybeSingle();
-
-  if (error) {
-    settingsMessage.textContent =
-      "Einstellungen konnten nicht geladen werden: " + error.message;
-    return false;
-  }
-
-  restaurantSettings = data || {
-    is_online: false,
-    pause_until: null,
-    delivery_min_minutes: 30,
-    delivery_max_minutes: 60,
-    pickup_min_minutes: 15,
-    pickup_max_minutes: 30,
-    min_order_amount: 12,
-    delivery_fee: 0,
-    delivery_area: "",
-    delivery_areas: [],
-    payment_options: ["online", "cash", "card"],
-    opening_hours: defaultHours()
-  };
-
-  document.getElementById("deliveryMin").value =
-    restaurantSettings.delivery_min_minutes ?? 30;
-
-  document.getElementById("deliveryMax").value =
-    restaurantSettings.delivery_max_minutes ?? 60;
-
-  document.getElementById("pickupMin").value =
-    restaurantSettings.pickup_min_minutes ?? 15;
-
-  document.getElementById("pickupMax").value =
-    restaurantSettings.pickup_max_minutes ?? 30;
-
-  let savedCities = Array.isArray(restaurantSettings.delivery_areas)
-    ? restaurantSettings.delivery_areas
-    : [];
-
-  // Alte Einstellungen übernehmen, wenn noch keine Stadtliste gespeichert ist.
-  if (savedCities.length === 0) {
-    savedCities = cityDefaults.map(city => ({
-      city: city.city,
-      min_order_amount:
-        city.city === "Viernheim"
-          ? restaurantSettings.min_order_amount ?? city.min
-          : city.min,
-      delivery_fee:
-        city.city === "Viernheim"
-          ? restaurantSettings.delivery_fee ?? null
-          : null
-    }));
-  }
-
-  cityDefaults.forEach(city => {
-    const saved = savedCities.find(item => item.city === city.city);
-
-    const minimum = saved
-      ? saved.min_order_amount ?? saved.min ?? city.min
-      : city.min;
-
-    const fee = saved
-      ? saved.delivery_fee ?? saved.fee ?? null
-      : null;
-
-    document.getElementById(
-      city.city === "Viernheim" ? "minViernheim" :
-      city.city === "Mannheim" ? "minMannheim" : "minHeddesheim"
-    ).value = minimum;
-
-    const feeId =
-      city.city === "Viernheim" ? "feeViernheim" :
-      city.city === "Mannheim" ? "feeMannheim" : "feeHeddesheim";
-
-    document.getElementById(feeId).value =
-      fee === null ? "" : fee;
+/* Navigation */
+function openPage(pageId) {
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.toggle("active", page.id === pageId);
   });
 
-  const payments = Array.isArray(restaurantSettings.payment_options)
-    ? restaurantSettings.payment_options
-    : ["online", "cash", "card"];
-
-  document.getElementById("payOnline").checked =
-    payments.includes("online");
-
-  document.getElementById("payCash").checked =
-    payments.includes("cash");
-
-  document.getElementById("payCard").checked =
-    payments.includes("card");
-
-  renderOpeningHours(
-    restaurantSettings.opening_hours || defaultHours()
-  );
-
-  displayRestaurantStatus();
-  settingsMessage.textContent = "";
-
-  return true;
-}
-
-async function saveSettings(extra = {}) {
-  if (!restaurant) return false;
-
-  const settingsMessage = document.getElementById("settingsMessage");
-
-  const deliveryMin =
-    Number(document.getElementById("deliveryMin").value);
-
-  const deliveryMax =
-    Number(document.getElementById("deliveryMax").value);
-
-  const pickupMin =
-    Number(document.getElementById("pickupMin").value);
-
-  const pickupMax =
-    Number(document.getElementById("pickupMax").value);
-
-  if (
-    ![deliveryMin, deliveryMax, pickupMin, pickupMax]
-      .every(n => Number.isInteger(n) && n > 0 && n <= 240)
-  ) {
-    settingsMessage.textContent =
-      "Bitte gib gültige Zeiten zwischen 1 und 240 Minuten ein.";
-    return false;
-  }
-
-  if (deliveryMin > deliveryMax || pickupMin > pickupMax) {
-    settingsMessage.textContent =
-      "Der Wert „von“ darf nicht größer als der Wert „bis“ sein.";
-    return false;
-  }
-
-  const deliveryAreas = [];
-
-  for (const city of getCitySettings()) {
-    const minRaw = document.getElementById(city.minId).value.trim();
-    const feeRaw = document.getElementById(city.feeId).value.trim();
-
-    const minimum = Number(minRaw);
-    const fee = feeRaw === "" ? null : Number(feeRaw);
-
-    if (minRaw === "" || !Number.isFinite(minimum) || minimum < 0) {
-      settingsMessage.textContent =
-        "Bitte prüfe den Mindestbestellwert für " + city.city + ".";
-      return false;
-    }
-
-    if (fee !== null && (!Number.isFinite(fee) || fee < 0)) {
-      settingsMessage.textContent =
-        "Bitte prüfe die Liefergebühr für " + city.city + ".";
-      return false;
-    }
-
-    deliveryAreas.push({
-      city: city.city,
-      min_order_amount: minimum,
-      delivery_fee: fee
-    });
-  }
-
-  const paymentOptions = [];
-
-  if (document.getElementById("payOnline").checked) {
-    paymentOptions.push("online");
-  }
-
-  if (document.getElementById("payCash").checked) {
-    paymentOptions.push("cash");
-  }
-
-  if (document.getElementById("payCard").checked) {
-    paymentOptions.push("card");
-  }
-
-  if (paymentOptions.length === 0) {
-    settingsMessage.textContent =
-      "Bitte wähle mindestens eine Zahlungsart.";
-    return false;
-  }
-
-  const viernheim = deliveryAreas.find(
-    city => city.city === "Viernheim"
-  );
-
-  // Alte Spalten bleiben für die Kompatibilität erhalten.
-  const alteLiefergebuehr =
-    restaurantSettings?.delivery_fee ?? 0;
-
-  const payload = {
-    restaurant_id: restaurant.id,
-    delivery_min_minutes: deliveryMin,
-    delivery_max_minutes: deliveryMax,
-    pickup_min_minutes: pickupMin,
-    pickup_max_minutes: pickupMax,
-
-    min_order_amount: viernheim.min_order_amount,
-    delivery_fee:
-      viernheim.delivery_fee === null
-        ? alteLiefergebuehr
-        : viernheim.delivery_fee,
-
-    delivery_area: "Viernheim, Mannheim, Heddesheim",
-    delivery_areas: deliveryAreas,
-
-    payment_options: paymentOptions,
-    is_online: restaurantSettings?.is_online ?? false,
-    pause_until: restaurantSettings?.pause_until ?? null,
-    opening_hours:
-      restaurantSettings?.opening_hours || defaultHours(),
-
-    updated_at: new Date().toISOString(),
-
-    ...extra
-  };
-
-  settingsMessage.textContent = "Einstellungen werden gespeichert …";
-
-  const { data, error } = await db
-    .from("restaurant_einstellungen")
-    .upsert(payload, { onConflict: "restaurant_id" })
-    .select()
-    .single();
-
-  if (error) {
-    settingsMessage.textContent =
-      "Fehler beim Speichern: " + error.message;
-    return false;
-  }
-
-  restaurantSettings = data;
-  displayRestaurantStatus();
-
-  settingsMessage.textContent =
-    "Einstellungen wurden gespeichert.";
-
-  return true;
-}
-
-async function setRestaurantStatus(isOnline, pauseUntil = null) {
-  const statusMessage = document.getElementById("statusMessage");
-
-  statusMessage.textContent = "Status wird gespeichert …";
-
-  const ok = await saveSettings({
-    is_online: isOnline,
-    pause_until: pauseUntil
+  document.querySelectorAll("[data-page]").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === pageId);
   });
 
-  if (ok) {
-    statusMessage.textContent = isOnline && pauseUntil
-      ? "Pause wurde gestartet."
-      : isOnline
-        ? "Dein Restaurant ist jetzt online."
-        : "Dein Restaurant ist jetzt offline.";
-
-    displayRestaurantStatus();
-  } else {
-    statusMessage.textContent =
-      "Der Status konnte nicht gespeichert werden. Bitte prüfe die Fehlermeldung bei den Einstellungen.";
-  }
+  if (pageId === "menuPage") loadMenu();
+  if (pageId === "ordersPage") loadOrders();
 }
+
+document.querySelectorAll("[data-page]").forEach(button => {
+  button.addEventListener("click", () => openPage(button.dataset.page));
+});
+
+/* Anmeldung */
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  setMessage("loginMessage", "Anmeldung läuft …");
+
+  const {data, error} = await db.auth.signInWithPassword({
+    email:$("email").value.trim(),
+    password:$("password").value
+  });
+
+  if (error) {
+    setMessage("loginMessage", "Anmeldung fehlgeschlagen: " + error.message, "error");
+    return;
+  }
+
+  setMessage("loginMessage", "");
+  await showDashboard(data.user);
+});
 
 async function showDashboard(user) {
-  loginSection.classList.add("hidden");
-  dashboard.classList.remove("hidden");
-  logoutButton.classList.remove("hidden");
+  $("login").classList.add("hidden");
+  $("app").classList.remove("hidden");
 
-  message.textContent = "Restaurant wird geladen …";
-
-  const { data, error } = await db
+  const {data, error} = await db
     .from("restaurants")
     .select("id, name, restaurant_nummer")
     .eq("benutzer_id", user.id)
     .maybeSingle();
 
   if (error || !data) {
-    restaurant = null;
-    message.textContent =
-      "Fehler: " +
-      (error ? error.message : "Kein Restaurant gefunden.");
+    $("app").classList.add("hidden");
+    $("login").classList.remove("hidden");
+    setMessage("loginMessage",
+      error ? error.message : "Kein Restaurant für dieses Konto gefunden.",
+      "error");
     return;
   }
 
   restaurant = data;
+  $("topRestaurantName").textContent = restaurant.name;
+  $("sideRestaurantName").textContent = restaurant.name;
 
-  document.getElementById("restaurantName").textContent =
-    restaurant.name;
-
-  const settingsOk = await loadSettings();
-
-  if (!settingsOk) {
-    message.textContent =
-      "Restaurant geladen. Die Einstellungen konnten nicht geladen werden.";
-  } else {
-    message.textContent = "Restaurant geladen.";
-  }
-
+  await loadSettings();
   await loadOrders();
+  await loadMenu();
 
   if (!abrufIntervall) {
     abrufIntervall = setInterval(() => {
@@ -872,433 +740,756 @@ async function showDashboard(user) {
   }
 }
 
-function refreshPauseDisplay() {
-  if (!restaurantSettings || !restaurantSettings.pause_until) return;
+/* Öffnungszeiten */
+function renderOpeningHours(hours) {
+  $("openingHours").innerHTML = "";
 
-  const pauseUntil = new Date(restaurantSettings.pause_until);
+  weekdays.forEach(([key, label]) => {
+    const value = hours[key] || {
+      open:"11:00", close:"22:00", closed:false
+    };
 
-  if (pauseUntil <= new Date()) {
-    restaurantSettings.pause_until = null;
-    restaurantSettings.is_online = true;
-    displayRestaurantStatus();
+    const row = document.createElement("div");
+    row.className = "hours-row";
+    row.innerHTML = `
+      <strong>${label}</strong>
+      <input type="time" id="hours-${key}-open" value="${safe(value.open)}">
+      <input type="time" id="hours-${key}-close" value="${safe(value.close)}">
+      <label class="check-row">
+        <input type="checkbox" id="hours-${key}-closed"
+          ${value.closed ? "checked" : ""}>
+        Geschlossen
+      </label>
+    `;
+    $("openingHours").appendChild(row);
+  });
+}
 
-    document.getElementById("statusMessage").textContent =
-      "Die Pause ist abgelaufen. Dein Restaurant ist wieder online.";
+function readOpeningHours() {
+  const hours = {};
+  weekdays.forEach(([key]) => {
+    hours[key] = {
+      open:$(`hours-${key}-open`).value,
+      close:$(`hours-${key}-close`).value,
+      closed:$(`hours-${key}-closed`).checked
+    };
+  });
+  return hours;
+}
 
-    // Ablauf auch in Supabase speichern.
-    db.from("restaurant_einstellungen")
-      .update({
-        is_online: true,
-        pause_until: null,
-        updated_at: new Date().toISOString()
-      })
-      .eq("restaurant_id", restaurant.id)
-      .then(({ error }) => {
-        if (error) {
-          document.getElementById("statusMessage").textContent =
-            "Pause abgelaufen, aber Status konnte nicht gespeichert werden: " +
-            error.message;
-        }
-      });
+/* Einstellungen laden */
+async function loadSettings() {
+  const {data, error} = await db
+    .from("restaurant_einstellungen")
+    .select("*")
+    .eq("restaurant_id", restaurant.id)
+    .maybeSingle();
+
+  if (error) {
+    setMessage("settingsMessage",
+      "Einstellungen konnten nicht geladen werden: " + error.message,
+      "error");
+    return;
+  }
+
+  restaurantSettings = data || {
+    is_online:false,
+    pause_until:null,
+    delivery_min_minutes:30,
+    delivery_max_minutes:60,
+    pickup_min_minutes:15,
+    pickup_max_minutes:30,
+    min_order_amount:12,
+    delivery_fee:0,
+    delivery_areas:[],
+    payment_options:["online","cash","card"],
+    opening_hours:defaultHours()
+  };
+
+  $("deliveryMin").value = restaurantSettings.delivery_min_minutes ?? 30;
+  $("deliveryMax").value = restaurantSettings.delivery_max_minutes ?? 60;
+  $("pickupMin").value = restaurantSettings.pickup_min_minutes ?? 15;
+  $("pickupMax").value = restaurantSettings.pickup_max_minutes ?? 30;
+
+  let cities = Array.isArray(restaurantSettings.delivery_areas)
+    ? restaurantSettings.delivery_areas : [];
+
+  if (!cities.length) {
+    cities = cityDefaults.map(city => ({
+      city:city.city,
+      min_order_amount:city.city === "Viernheim"
+        ? restaurantSettings.min_order_amount ?? city.min
+        : city.min,
+      delivery_fee:city.city === "Viernheim"
+        ? restaurantSettings.delivery_fee ?? null : null
+    }));
+  }
+
+  cityDefaults.forEach(city => {
+    const saved = cities.find(item => item.city === city.city);
+    const min = saved
+      ? saved.min_order_amount ?? saved.min ?? city.min
+      : city.min;
+    const fee = saved
+      ? saved.delivery_fee ?? saved.fee ?? null : null;
+
+    const suffix = city.city;
+    $("min" + suffix).value = min;
+    $("fee" + suffix).value = fee === null ? "" : fee;
+  });
+
+  const payments = Array.isArray(restaurantSettings.payment_options)
+    ? restaurantSettings.payment_options
+    : ["online","cash","card"];
+
+  $("payOnline").checked = payments.includes("online");
+  $("payCash").checked = payments.includes("cash");
+  $("payCard").checked = payments.includes("card");
+
+  renderOpeningHours(restaurantSettings.opening_hours || defaultHours());
+  displayRestaurantStatus();
+}
+
+/* Einstellungen speichern */
+async function saveSettings(extra={}) {
+  if (!restaurant) return false;
+
+  const deliveryMin = Number($("deliveryMin").value);
+  const deliveryMax = Number($("deliveryMax").value);
+  const pickupMin = Number($("pickupMin").value);
+  const pickupMax = Number($("pickupMax").value);
+
+  if (![deliveryMin,deliveryMax,pickupMin,pickupMax]
+    .every(n => Number.isInteger(n) && n > 0 && n <= 240)) {
+    setMessage("settingsMessage",
+      "Bitte gültige Zeiten zwischen 1 und 240 Minuten eingeben.", "error");
+    return false;
+  }
+
+  if (deliveryMin > deliveryMax || pickupMin > pickupMax) {
+    setMessage("settingsMessage",
+      "Der Wert 'von' darf nicht größer als 'bis' sein.", "error");
+    return false;
+  }
+
+  const deliveryAreas = [];
+
+  for (const city of cityDefaults) {
+    const minRaw = $("min" + city.city).value.trim();
+    const feeRaw = $("fee" + city.city).value.trim();
+    const min = Number(minRaw);
+    const fee = feeRaw === "" ? null : Number(feeRaw);
+
+    if (minRaw === "" || !Number.isFinite(min) || min < 0 ||
+        (fee !== null && (!Number.isFinite(fee) || fee < 0))) {
+      setMessage("settingsMessage",
+        "Bitte prüfe die Werte für " + city.city + ".", "error");
+      return false;
+    }
+
+    deliveryAreas.push({
+      city:city.city,
+      min_order_amount:min,
+      delivery_fee:fee
+    });
+  }
+
+  const payments = [];
+  if ($("payOnline").checked) payments.push("online");
+  if ($("payCash").checked) payments.push("cash");
+  if ($("payCard").checked) payments.push("card");
+
+  if (!payments.length) {
+    setMessage("settingsMessage", "Bitte mindestens eine Zahlungsart auswählen.", "error");
+    return false;
+  }
+
+  const viernheim = deliveryAreas.find(x => x.city === "Viernheim");
+
+  const payload = {
+    restaurant_id:restaurant.id,
+    delivery_min_minutes:deliveryMin,
+    delivery_max_minutes:deliveryMax,
+    pickup_min_minutes:pickupMin,
+    pickup_max_minutes:pickupMax,
+    min_order_amount:viernheim.min_order_amount,
+    delivery_fee:viernheim.delivery_fee ?? restaurantSettings?.delivery_fee ?? 0,
+    delivery_area:"Viernheim, Mannheim, Heddesheim",
+    delivery_areas:deliveryAreas,
+    payment_options:payments,
+    is_online:restaurantSettings?.is_online ?? false,
+    pause_until:restaurantSettings?.pause_until ?? null,
+    opening_hours:restaurantSettings?.opening_hours || defaultHours(),
+    updated_at:new Date().toISOString(),
+    ...extra
+  };
+
+  setMessage("settingsMessage", "Einstellungen werden gespeichert …");
+
+  const {data, error} = await db
+    .from("restaurant_einstellungen")
+    .upsert(payload, {onConflict:"restaurant_id"})
+    .select()
+    .single();
+
+  if (error) {
+    setMessage("settingsMessage", "Fehler beim Speichern: " + error.message, "error");
+    return false;
+  }
+
+  restaurantSettings = data;
+  displayRestaurantStatus();
+  setMessage("settingsMessage", "Einstellungen wurden gespeichert.", "success");
+  return true;
+}
+
+/* Restaurant-Status */
+function displayRestaurantStatus() {
+  if (!restaurantSettings) return;
+
+  const pauseUntil = restaurantSettings.pause_until
+    ? new Date(restaurantSettings.pause_until) : null;
+
+  const paused = restaurantSettings.is_online &&
+    pauseUntil && pauseUntil > new Date();
+
+  $("statusDot").className = "status-dot";
+  if (paused) {
+    $("statusDot").classList.add("paused");
+    $("restaurantStatus").textContent = "Vorübergehend pausiert";
+    $("pauseInfo").textContent =
+      "Bis " + pauseUntil.toLocaleTimeString("de-DE",
+        {hour:"2-digit",minute:"2-digit"}) + " Uhr";
+  } else if (restaurantSettings.is_online) {
+    $("statusDot").classList.add("online");
+    $("restaurantStatus").textContent = "Restaurant ist online";
+    $("pauseInfo").textContent = "";
+  } else {
+    $("restaurantStatus").textContent = "Restaurant ist offline";
+    $("pauseInfo").textContent = "";
   }
 }
 
+async function setRestaurantStatus(isOnline, pauseUntil=null) {
+  setMessage("statusMessage", "Status wird gespeichert …");
+
+  const ok = await saveSettings({
+    is_online:isOnline,
+    pause_until:pauseUntil
+  });
+
+  if (ok) {
+    setMessage("statusMessage",
+      isOnline && pauseUntil
+        ? "Pause wurde gestartet."
+        : isOnline
+          ? "Dein Restaurant ist jetzt online."
+          : "Dein Restaurant ist jetzt offline.",
+      "success");
+  } else {
+    setMessage("statusMessage",
+      "Status konnte nicht gespeichert werden. Prüfe die Fehlermeldung.",
+      "error");
+  }
+}
+
+function refreshPauseDisplay() {
+  if (!restaurantSettings?.pause_until) return;
+
+  const pauseUntil = new Date(restaurantSettings.pause_until);
+  if (pauseUntil > new Date()) return;
+
+  restaurantSettings.pause_until = null;
+  restaurantSettings.is_online = true;
+  displayRestaurantStatus();
+
+  db.from("restaurant_einstellungen")
+    .update({
+      is_online:true,
+      pause_until:null,
+      updated_at:new Date().toISOString()
+    })
+    .eq("restaurant_id", restaurant.id)
+    .then(({error}) => {
+      if (error) {
+        setMessage("statusMessage",
+          "Pause abgelaufen, aber Speichern fehlgeschlagen: " + error.message,
+          "error");
+      } else {
+        setMessage("statusMessage",
+          "Die Pause ist abgelaufen. Dein Restaurant ist wieder online.",
+          "success");
+      }
+    });
+}
+
+/* Bestellton */
+function alarmTon() {
+  if (!alarmAktiviert || !audioContext) return;
+
+  const now = audioContext.currentTime;
+  [0,0.35].forEach(delay => {
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(1046.5, now + delay);
+    gain.gain.setValueAtTime(0.001, now + delay);
+    gain.gain.linearRampToValueAtTime(0.2, now + delay + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.3);
+    oscillator.start(now + delay);
+    oscillator.stop(now + delay + 0.32);
+  });
+}
+
+$("enableAlarm").addEventListener("click", async () => {
+  if (!audioContext) {
+    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  await audioContext.resume();
+  alarmAktiviert = true;
+  alarmTon();
+  $("enableAlarm").textContent = "Ton aktiviert";
+
+  if (alarmBestellungen.size && !alarmIntervall) {
+    alarmIntervall = setInterval(alarmTon, 1500);
+  }
+});
+
+/* Bestellungen laden */
 async function loadOrders() {
   if (!restaurant) return;
 
-  if (ersterAbruf) {
-    message.textContent = "Bestellungen werden geladen …";
-  }
-
-  const { data: orders, error } = await db
+  const {data:orders, error} = await db
     .from("bestellungen")
     .select("*")
     .eq("restaurant_id", restaurant.id)
-    .order("erstellt_am", { ascending: false });
+    .order("erstellt_am", {ascending:false});
 
   if (error) {
-    message.textContent =
-      "Fehler beim Laden der Bestellungen: " + error.message;
+    setMessage("ordersMessage", "Fehler beim Laden: " + error.message, "error");
     return;
   }
-const jetzt = Date.now();
-const zwoelfStunden = 12 * 60 * 60 * 1000;
 
-const aktuelleBestellungen = (orders || []).filter(order => {
-  if (
-    order.bestellstatus !== "fertig" &&
-    order.bestellstatus !== "abgelehnt"
-  ) {
-    return true;
-  }
+  const now = Date.now();
+  const twelveHours = 12 * 60 * 60 * 1000;
 
-  const zeitpunkt = order.bestellstatus === "fertig"
-    ? (order.fertig_am || order.erstellt_am)
-    : order.erstellt_am;
+  allOrders = (orders || []).filter(order => {
+    if (order.bestellstatus !== "fertig" &&
+        order.bestellstatus !== "abgelehnt") return true;
 
-  if (!zeitpunkt) return false;
+    const timestamp = order.bestellstatus === "fertig"
+      ? (order.fertig_am || order.erstellt_am)
+      : order.erstellt_am;
 
-  return jetzt - new Date(zeitpunkt).getTime() < zwoelfStunden;
-});
-  
+    if (!timestamp) return false;
+    return now - new Date(timestamp).getTime() < twelveHours;
+  });
 
   if (ersterAbruf) {
-    aktuelleBestellungen.forEach(order =>
-      bekannteBestellungen.add(order.id)
-    );
-
+    allOrders.forEach(order => bekannteBestellungen.add(order.id));
     ersterAbruf = false;
   } else {
-    aktuelleBestellungen.forEach(order => {
+    allOrders.forEach(order => {
       if (!bekannteBestellungen.has(order.id)) {
         bekannteBestellungen.add(order.id);
-
         if (order.bestellstatus === "neu") {
           alarmBestellungen.add(order.id);
         }
       }
-
-      if (
-        alarmBestellungen.has(order.id) &&
-        order.bestellstatus !== "neu"
-      ) {
+      if (order.bestellstatus !== "neu") {
         alarmBestellungen.delete(order.id);
       }
     });
   }
 
-  if (
-    alarmBestellungen.size > 0 &&
-    alarmAktiviert &&
-    !alarmIntervall
-  ) {
+  if (alarmBestellungen.size && alarmAktiviert && !alarmIntervall) {
     alarmIntervall = setInterval(alarmTon, 1500);
   }
-
-  if (alarmBestellungen.size === 0 && alarmIntervall) {
+  if (!alarmBestellungen.size && alarmIntervall) {
     clearInterval(alarmIntervall);
     alarmIntervall = null;
   }
 
-  const orderIds = aktuelleBestellungen.map(order => order.id);
+  const ids = allOrders.map(order => order.id);
   let positions = [];
 
-  if (orderIds.length > 0) {
-    const { data, error: positionError } = await db
+  if (ids.length) {
+    const {data, error:positionError} = await db
       .from("Bestellpositionen")
       .select("*")
-      .in("bestellung_id", orderIds);
+      .in("bestellung_id", ids);
 
     if (positionError) {
-      message.textContent =
-        "Bestellungen gefunden, aber Artikel konnten nicht geladen werden: " +
-        positionError.message;
+      setMessage("ordersMessage",
+        "Artikel konnten nicht geladen werden: " + positionError.message,
+        "error");
       return;
     }
-
     positions = data || [];
   }
 
-  const neueAnzeige = JSON.stringify({
-    orders: aktuelleBestellungen,
-    positions
-  });
-
-  if (neueAnzeige === letzteAnzeige) {
-    message.textContent =
-      aktuelleBestellungen.length === 0
-        ? "Noch keine Bestellungen vorhanden."
-        : aktuelleBestellungen.length + " Bestellung(en) geladen.";
-    return;
-  }
-
-  letzteAnzeige = neueAnzeige;
-  ordersBox.innerHTML = "";
-
-  const gruppen = {
-    zubereiten: [],
-    uebergabe: [],
-    fertig: [],
-    historie: []
-  };
-
-
-  aktuelleBestellungen.forEach(order => {
-    if (order.bestellstatus === "abgelehnt") {
-      gruppen.historie.push(order);
-    } else if (order.bestellstatus === "fertig") {
-      const fertigZeit = order.fertig_am
-        ? new Date(order.fertig_am).getTime()
-        : Date.now();
-
-      if (Date.now() - fertigZeit >= zwoelfStunden) {
-        gruppen.historie.push(order);
-      } else {
-        gruppen.fertig.push(order);
-      }
-    } else if (order.bestellstatus === "unterwegs") {
-      gruppen.uebergabe.push(order);
-    } else {
-      gruppen.zubereiten.push(order);
-    }
-  });
-
-  const bereiche = [
-    ["Zubereiten", gruppen.zubereiten],
-    ["Übergabe", gruppen.uebergabe],
-    ["Fertig", gruppen.fertig],
-    ["Bestellhistorie", gruppen.historie]
-  ];
-
-  bereiche.forEach(([titel, bestellungen]) => {
-    const bereich = document.createElement("div");
-    const ueberschrift = document.createElement("h2");
-
-    ueberschrift.textContent =
-      `${titel} (${bestellungen.length})`;
-
-    bereich.appendChild(ueberschrift);
-
-    bestellungen.forEach(order => {
-      const items = positions.filter(
-        item => item.bestellung_id === order.id
-      );
-
-      const itemList = items.map(item => `
-        <li>
-          ${safe(item.menge)} × ${safe(item["Name"])}
-          – ${safe(item["Gesamtpreis"])} €
-        </li>
-      `).join("");
-
-      const card = document.createElement("div");
-      card.className = "card order";
-
-      card.innerHTML = `
-        <h3>Bestellung ${safe(String(order.id).slice(0, 8))}</h3>
-        <p><b>Status:</b> ${safe(order.bestellstatus)}</p>
-        <p><b>Gesamtpreis:</b> ${safe(order.gesamtpreis)} €</p>
-        <p><b>Zahlungsart:</b> ${safe(order.zahlungsart)}</p>
-        <p><b>Bestellart:</b> ${safe(order.bestellart)}</p>
-        <p><b>Lieferadresse:</b> ${safe(order.lieferadresse)}</p>
-        <p><b>Bestellte Artikel:</b></p>
-        <ul>${itemList || "<li>Keine Artikel gefunden</li>"}</ul>
-        <hr>
-        <button data-id="${safe(order.id)}" data-status="angenommen">
-          Annehmen
-        </button>
-        <button data-id="${safe(order.id)}" data-status="in_zubereitung">
-          In Zubereitung
-        </button>
-        <button data-id="${safe(order.id)}" data-status="unterwegs">
-          Unterwegs
-        </button>
-        <button data-id="${safe(order.id)}" data-status="fertig">
-          Bestellung fertig
-        </button>
-        ${
-          order.bestellstatus === "fertig"
-            ? `<button data-id="${safe(order.id)}" data-status="in_zubereitung">
-                Zurück zu Zubereiten
-              </button>`
-            : ""
-        }
-        <button class="danger" data-id="${safe(order.id)}" data-status="abgelehnt">
-          Ablehnen
-        </button>
-      `;
-
-      bereich.appendChild(card);
-    });
-
-    ordersBox.appendChild(bereich);
-  });
-
-  message.textContent =
-    aktuelleBestellungen.length === 0
-      ? "Noch keine Bestellungen vorhanden."
-      : aktuelleBestellungen.length + " Bestellung(en) geladen.";
+  renderOrders(positions);
 }
 
-// Bestellstatus ändern
-ordersBox.addEventListener("click", async event => {
-  const button = event.target.closest("button[data-status]");
+function renderOrders(positions) {
+  const filtered = allOrders.filter(order => {
+    if (orderFilter === "alle") return true;
+    if (orderFilter === "neu") return order.bestellstatus === "neu";
+    if (orderFilter === "bearbeitung") {
+      return ["angenommen","in_zubereitung"].includes(order.bestellstatus);
+    }
+    if (orderFilter === "unterwegs") return order.bestellstatus === "unterwegs";
+    if (orderFilter === "fertig") return order.bestellstatus === "fertig";
+    return true;
+  });
 
+  $("countNew").textContent =
+    allOrders.filter(x => x.bestellstatus === "neu").length;
+  $("countPreparing").textContent =
+    allOrders.filter(x => ["angenommen","in_zubereitung"].includes(x.bestellstatus)).length;
+  $("countDelivery").textContent =
+    allOrders.filter(x => x.bestellstatus === "unterwegs").length;
+  $("countReady").textContent =
+    allOrders.filter(x => x.bestellstatus === "fertig").length;
+
+  $("ordersList").innerHTML = "";
+
+  if (!filtered.length) {
+    $("ordersList").innerHTML =
+      '<div class="card muted">Keine Bestellungen in diesem Bereich.</div>';
+  }
+
+  filtered.forEach(order => {
+    const items = positions.filter(x => x.bestellung_id === order.id);
+    const itemHtml = items.map(item => `
+      <li>${safe(item.menge)} × ${safe(item["Name"])}
+      – ${safe(item["Gesamtpreis"])} €</li>
+    `).join("");
+
+    const card = document.createElement("article");
+    card.className = "order-card";
+    card.innerHTML = `
+      <h3>Bestellung ${safe(String(order.id).slice(0,8))}</h3>
+      <p><b>Status:</b> ${safe(order.bestellstatus)}</p>
+      <p><b>Gesamtpreis:</b> ${safe(order.gesamtpreis)} €</p>
+      <p><b>Zahlungsart:</b> ${safe(order.zahlungsart)}</p>
+      <p><b>Bestellart:</b> ${safe(order.bestellart)}</p>
+      <p><b>Lieferadresse:</b> ${safe(order.lieferadresse)}</p>
+      <b>Artikel:</b>
+      <ul>${itemHtml || "<li>Keine Artikel gefunden</li>"}</ul>
+      <div class="order-actions">
+        <button data-id="${safe(order.id)}" data-status="angenommen">Annehmen</button>
+        <button data-id="${safe(order.id)}" data-status="in_zubereitung">Zubereitung</button>
+        <button data-id="${safe(order.id)}" data-status="unterwegs">Unterwegs</button>
+        <button data-id="${safe(order.id)}" data-status="fertig">Fertig</button>
+        <button class="danger" data-id="${safe(order.id)}" data-status="abgelehnt">Ablehnen</button>
+      </div>
+    `;
+    $("ordersList").appendChild(card);
+  });
+
+  setMessage("ordersMessage",
+    allOrders.length
+      ? allOrders.length + " Bestellung(en) geladen."
+      : "Noch keine Bestellungen vorhanden.",
+    "muted");
+}
+
+document.querySelectorAll("[data-order-filter]").forEach(button => {
+  button.addEventListener("click", () => {
+    orderFilter = button.dataset.orderFilter;
+    document.querySelectorAll("[data-order-filter]").forEach(b =>
+      b.classList.toggle("active", b === button));
+    loadOrders();
+  });
+});
+
+$("ordersList").addEventListener("click", async event => {
+  const button = event.target.closest("button[data-status]");
   if (!button || !restaurant) return;
 
   const id = button.dataset.id;
   const status = button.dataset.status;
-
   button.disabled = true;
-  message.textContent = "Bestellstatus wird gespeichert …";
 
-  const updateData = {
-    bestellstatus: status
-  };
+  const updateData = {bestellstatus:status};
+  if (status === "fertig") updateData.fertig_am = new Date().toISOString();
+  if (status === "in_zubereitung") updateData.fertig_am = null;
 
-  if (status === "fertig") {
-    updateData.fertig_am = new Date().toISOString();
-  }
-
-  if (status === "in_zubereitung") {
-    updateData.fertig_am = null;
-  }
-
-  const { error } = await db
+  const {error} = await db
     .from("bestellungen")
     .update(updateData)
     .eq("id", id)
     .eq("restaurant_id", restaurant.id);
 
   if (error) {
-    message.textContent =
-      "Fehler beim Speichern: " + error.message;
     button.disabled = false;
+    setMessage("ordersMessage", "Fehler beim Speichern: " + error.message, "error");
     return;
   }
 
   alarmBestellungen.delete(id);
-  message.textContent = "Bestellstatus wurde aktualisiert.";
-
   await loadOrders();
 });
 
-// Anmeldung
-document.getElementById("loginForm")
-  .addEventListener("submit", async event => {
-    event.preventDefault();
+$("refreshOrders").addEventListener("click", loadOrders);
 
-    loginMessage.textContent = "Anmeldung läuft …";
+/* Speisekarte */
+async function loadMenu() {
+  if (!restaurant) return;
 
-    const email = document.getElementById("email").value;
-    const password = document.getElementById("password").value;
+  setMessage("menuMessage", "Speisekarte wird geladen …");
 
-    const { data, error } = await db.auth.signInWithPassword({
-      email,
-      password
-    });
+  const {data, error} = await db
+    .from("speisekarten")
+    .select("id, artikelname, preis, kategorie, beschreibung, preis_ab, restaurant_id, verfuegbar")
+    .eq("restaurant_id", restaurant.id)
+    .order("kategorie")
+    .order("artikelname");
 
-    if (error) {
-      loginMessage.textContent =
-        "Anmeldung fehlgeschlagen: " + error.message;
-      return;
-    }
-
-    loginMessage.textContent = "";
-    await showDashboard(data.user);
-  });
-
-// Bestellton aktivieren
-document.getElementById("enableAlarm")
-  .addEventListener("click", async () => {
-    audioContext = new (
-      window.AudioContext || window.webkitAudioContext
-    )();
-
-    await audioContext.resume();
-
-    alarmAktiviert = true;
-    alarmTon();
-
-    document.getElementById("enableAlarm").textContent =
-      "Ton aktiviert";
-
-    if (alarmBestellungen.size > 0 && !alarmIntervall) {
-      alarmIntervall = setInterval(alarmTon, 1500);
-    }
-  });
-
-// Bestellungen aktualisieren
-document.getElementById("refresh")
-  .addEventListener("click", loadOrders);
-
-// Online und Offline
-document.getElementById("goOnline")
-  .addEventListener("click", () =>
-    setRestaurantStatus(true, null)
-  );
-
-document.getElementById("goOffline")
-  .addEventListener("click", () =>
-    setRestaurantStatus(false, null)
-  );
-
-// Pause starten
-document.getElementById("startPause")
-  .addEventListener("click", () => {
-    const duration =
-      document.getElementById("pauseDuration").value;
-
-    if (duration === "manual") {
-      setRestaurantStatus(false, null);
-
-      document.getElementById("statusMessage").textContent =
-        "Restaurant ist offline und bleibt es, bis du es manuell wieder online schaltest.";
-
-      return;
-    }
-
-    const pauseUntil = new Date(
-      Date.now() + Number(duration) * 60000
-    ).toISOString();
-
-    setRestaurantStatus(true, pauseUntil);
-  });
-
-// Einstellungen speichern
-document.getElementById("saveSettings")
-  .addEventListener("click", async () => {
-    await saveSettings();
-  });
-
-// Öffnungszeiten speichern
-document.getElementById("saveHours")
-  .addEventListener("click", async () => {
-    const hours = readOpeningHours();
-
-    const ok = await saveSettings({
-      opening_hours: hours
-    });
-
-    document.getElementById("hoursMessage").textContent = ok
-      ? "Öffnungszeiten wurden gespeichert. Sie schalten dein Restaurant nicht automatisch."
-      : "Öffnungszeiten konnten nicht gespeichert werden. Bitte prüfe die Fehlermeldung bei den Einstellungen.";
-  });
-
-// Abmelden
-logoutButton.addEventListener("click", async () => {
-  await db.auth.signOut();
-
-  if (abrufIntervall) {
-    clearInterval(abrufIntervall);
-    abrufIntervall = null;
-  }
-
-  if (alarmIntervall) {
-    clearInterval(alarmIntervall);
-    alarmIntervall = null;
-  }
-
-  alarmBestellungen.clear();
-  bekannteBestellungen.clear();
-  ersterAbruf = true;
-  letzteAnzeige = "";
-  restaurant = null;
-  restaurantSettings = null;
-  ordersBox.innerHTML = "";
-  message.textContent = "";
-  loginMessage.textContent = "";
-
-  showLogin();
-});
-
-// Bestehende Sitzung prüfen
-db.auth.getSession().then(async ({ data, error }) => {
   if (error) {
-    loginMessage.textContent = error.message;
+    setMessage("menuMessage", "Speisekarte konnte nicht geladen werden: " + error.message, "error");
     return;
   }
 
+  allMenuItems = data || [];
+  updateCategoryFilters();
+  renderMenu();
+  setMessage("menuMessage", allMenuItems.length + " Gerichte geladen.", "success");
+}
+
+function updateCategoryFilters() {
+  const categories = [...new Set(
+    allMenuItems.map(item => item.kategorie).filter(Boolean)
+  )].sort((a,b) => a.localeCompare(b,"de"));
+
+  const selected = $("categoryFilter").value;
+  $("categoryFilter").innerHTML =
+    '<option value="">Alle Kategorien</option>' +
+    categories.map(cat =>
+      `<option value="${safe(cat)}">${safe(cat)}</option>`
+    ).join("");
+
+  $("categoryFilter").value = selected;
+
+  $("categorySuggestions").innerHTML = categories.map(cat =>
+    `<option value="${safe(cat)}"></option>`
+  ).join("");
+}
+
+function renderMenu() {
+  const search = $("menuSearch").value.trim().toLowerCase();
+  const category = $("categoryFilter").value;
+
+  const items = allMenuItems.filter(item => {
+    const matchesSearch =
+      (item.artikelname || "").toLowerCase().includes(search) ||
+      (item.beschreibung || "").toLowerCase().includes(search);
+    const matchesCategory = !category || item.kategorie === category;
+    return matchesSearch && matchesCategory;
+  });
+
+  $("menuList").innerHTML = "";
+
+  if (!items.length) {
+    $("menuList").innerHTML =
+      '<div class="card muted">Keine passenden Gerichte gefunden.</div>';
+    return;
+  }
+
+  items.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "menu-item" + (item.verfuegbar ? "" : " unavailable");
+    card.innerHTML = `
+      <div>
+        <strong>${safe(item.artikelname)}</strong>
+        <div class="description">${safe(item.kategorie || "Ohne Kategorie")}</div>
+        <div class="description">${safe(item.beschreibung || "")}</div>
+        <div class="price">${euro(item.preis)} ${item.preis_ab ? " · Preis ab" : ""}</div>
+        <div class="description">${item.verfuegbar ? "Verfügbar" : "Derzeit nicht verfügbar"}</div>
+      </div>
+      <div class="menu-item-actions">
+        <button class="secondary" data-edit-menu="${safe(item.id)}">Bearbeiten</button>
+        <button class="${item.verfuegbar ? "danger" : ""}"
+          data-toggle-menu="${safe(item.id)}">
+          ${item.verfuegbar ? "Deaktivieren" : "Aktivieren"}
+        </button>
+      </div>
+    `;
+    $("menuList").appendChild(card);
+  });
+}
+
+$("menuSearch").addEventListener("input", renderMenu);
+$("categoryFilter").addEventListener("change", renderMenu);
+$("reloadMenu").addEventListener("click", loadMenu);
+$("addMenuItem").addEventListener("click", () => openMenuDialog());
+
+function openMenuDialog(item=null) {
+  $("menuForm").reset();
+  $("menuItemId").value = item?.id || "";
+  $("menuDialogTitle").textContent =
+    item ? "Gericht bearbeiten" : "Gericht hinzufügen";
+  $("itemName").value = item?.artikelname || "";
+  $("itemPrice").value = item?.preis ?? "";
+  $("itemCategory").value = item?.kategorie || "";
+  $("itemDescription").value = item?.beschreibung || "";
+  $("itemAvailable").checked = item ? !!item.verfuegbar : true;
+  setMessage("menuFormMessage", "");
+  $("menuDialog").classList.remove("hidden");
+}
+
+function closeMenuDialog() {
+  $("menuDialog").classList.add("hidden");
+}
+
+$("cancelMenuDialog").addEventListener("click", closeMenuDialog);
+
+$("menuList").addEventListener("click", event => {
+  const editButton = event.target.closest("[data-edit-menu]");
+  const toggleButton = event.target.closest("[data-toggle-menu]");
+
+  if (editButton) {
+    const item = allMenuItems.find(x => String(x.id) === editButton.dataset.editMenu);
+    if (item) openMenuDialog(item);
+  }
+
+  if (toggleButton) {
+    toggleMenuAvailability(toggleButton.dataset.toggleMenu);
+  }
+});
+
+$("menuForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const id = $("menuItemId").value;
+  const name = $("itemName").value.trim();
+  const price = Number($("itemPrice").value);
+  const category = $("itemCategory").value.trim();
+  const description = $("itemDescription").value.trim();
+  const available = $("itemAvailable").checked;
+
+  if (!name || !category || !Number.isFinite(price) || price < 0) {
+    setMessage("menuFormMessage", "Bitte Name, Kategorie und einen gültigen Preis eingeben.", "error");
+    return;
+  }
+
+  const payload = {
+    artikelname:name,
+    preis:price,
+    kategorie:category,
+    beschreibung:description,
+    verfuegbar:available,
+    restaurant_id:restaurant.id
+  };
+
+  setMessage("menuFormMessage", "Wird gespeichert …");
+
+  let result;
+  if (id) {
+    result = await db.from("speisekarten")
+      .update(payload)
+      .eq("id", id)
+      .eq("restaurant_id", restaurant.id);
+  } else {
+    result = await db.from("speisekarten").insert(payload);
+  }
+
+  if (result.error) {
+    setMessage("menuFormMessage",
+      "Speichern nicht möglich: " + result.error.message,
+      "error");
+    return;
+  }
+
+  closeMenuDialog();
+  await loadMenu();
+});
+
+async function toggleMenuAvailability(id) {
+  const item = allMenuItems.find(x => String(x.id) === String(id));
+  if (!item) return;
+
+  const {error} = await db
+    .from("speisekarten")
+    .update({verfuegbar:!item.verfuegbar})
+    .eq("id", item.id)
+    .eq("restaurant_id", restaurant.id);
+
+  if (error) {
+    setMessage("menuMessage",
+      "Verfügbarkeit konnte nicht geändert werden: " + error.message,
+      "error");
+    return;
+  }
+
+  await loadMenu();
+}
+
+/* Status- und Einstellungsbuttons */
+$("goOnline").addEventListener("click", () => setRestaurantStatus(true, null));
+$("goOffline").addEventListener("click", () => setRestaurantStatus(false, null));
+
+$("startPause").addEventListener("click", () => {
+  const duration = $("pauseDuration").value;
+
+  if (duration === "manual") {
+    setRestaurantStatus(false, null);
+    return;
+  }
+
+  const pauseUntil = new Date(
+    Date.now() + Number(duration) * 60000
+  ).toISOString();
+
+  setRestaurantStatus(true, pauseUntil);
+});
+
+$("saveSettings").addEventListener("click", () => saveSettings());
+
+$("saveHours").addEventListener("click", async () => {
+  const ok = await saveSettings({
+    opening_hours:readOpeningHours()
+  });
+
+  setMessage("hoursMessage",
+    ok
+      ? "Öffnungszeiten wurden gespeichert. Sie schalten dein Restaurant nicht automatisch."
+      : "Öffnungszeiten konnten nicht gespeichert werden. Prüfe die Fehlermeldung bei den Einstellungen.",
+    ok ? "success" : "error");
+});
+
+/* Abmelden */
+$("logout").addEventListener("click", async () => {
+  await db.auth.signOut();
+
+  if (abrufIntervall) clearInterval(abrufIntervall);
+  if (alarmIntervall) clearInterval(alarmIntervall);
+
+  abrufIntervall = null;
+  alarmIntervall = null;
+  alarmBestellungen.clear();
+  bekannteBestellungen.clear();
+  allOrders = [];
+  allMenuItems = [];
+  restaurant = null;
+  restaurantSettings = null;
+  ersterAbruf = true;
+
+  $("app").classList.add("hidden");
+  $("login").classList.remove("hidden");
+  $("password").value = "";
+  setMessage("loginMessage", "");
+});
+
+/* Bereits angemeldete Sitzung prüfen */
+db.auth.getSession().then(async ({data,error}) => {
+  if (error) {
+    setMessage("loginMessage", error.message, "error");
+    return;
+  }
   if (data.session) {
     await showDashboard(data.session.user);
   }
@@ -1306,4 +1497,3 @@ db.auth.getSession().then(async ({ data, error }) => {
 </script>
 </body>
 </html>
-  
