@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bestellung verfolgen | Today's Delivery</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #101312;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .karte {
+      width: 100%;
+      max-width: 520px;
+      background: #1b211e;
+      border: 1px solid #303a33;
+      border-radius: 18px;
+      padding: 30px;
+      text-align: center;
+    }
+
+    .logo {
+      color: #39e75f;
+      font-size: 27px;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    h1 { font-size: 25px; margin-bottom: 10px; }
+
+    .hinweis {
+      color: #b8c2bb;
+      line-height: 1.5;
+    }
+
+    .status {
+      margin: 28px 0;
+      padding: 20px;
+      background: #111713;
+      border-radius: 12px;
+      border: 1px solid #35443a;
+    }
+
+    .status-name {
+      color: #39e75f;
+      font-size: 24px;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+
+    .details {
+      color: #c8d0ca;
+      line-height: 1.8;
+    }
+
+    .ladebalken {
+      height: 7px;
+      background: #303a33;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 20px;
+    }
+
+    .ladebalken div {
+      height: 100%;
+      width: 0;
+      background: #39e75f;
+      transition: width .3s;
+    }
+
+    .meldung {
+      color: #ffb4a9;
+      margin-top: 20px;
+    }
+
+    a {
+      color: #39e75f;
+      text-decoration: none;
+    }
+
+    .zurueck {
+      display: inline-block;
+      margin-top: 24px;
+      padding: 12px 20px;
+      border: 1px solid #39e75f;
+      border-radius: 9px;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="karte">
+    <div class="logo">TODAY'S DELIVERY</div>
+    <h1>Deine Bestellung</h1>
+    <p class="hinweis">Hier kannst du den aktuellen Status deiner Bestellung verfolgen.</p>
+
+    <section class="status">
+      <div>Aktueller Bestellstatus</div>
+      <div class="status-name" id="statusName">Wird geladen ...</div>
+      <div class="details" id="details"></div>
+      <div class="ladebalken">
+        <div id="fortschritt"></div>
+      </div>
+    </section>
+
+    <div class="meldung" id="meldung" role="status"></div>
+
+    <a class="zurueck" href="https://todaysdelivery.de/">
+      Zur Startseite
+    </a>
+  </main>
+
+  <script>
+    const SUPABASE_URL = 'https://jixaweqwpftandbqtpxf.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_th-B1pPaF8_ppzeTIfAUqA_YqsbjJ4Z';
+
+    const token = new URLSearchParams(location.search).get('token');
+
+    const statusTexte = {
+      neu: 'Neue Bestellung',
+      angenommen: 'Angenommen',
+      in_zubereitung: 'Wird zubereitet',
+      unterwegs: 'Ist unterwegs',
+      fertig: 'Fertig',
+      abgelehnt: 'Abgelehnt'
+    };
+
+    const fortschrittWerte = {
+      neu: 10,
+      angenommen: 25,
+      in_zubereitung: 50,
+      unterwegs: 75,
+      fertig: 100,
+      abgelehnt: 0
+    };
+
+    async function statusLaden() {
+      const statusName = document.getElementById('statusName');
+      const details = document.getElementById('details');
+      const meldung = document.getElementById('meldung');
+
+      if (!token) {
+        statusName.textContent = 'Tracking-Code fehlt';
+        meldung.textContent = 'Bitte öffne den persönlichen Tracking-Link aus deiner Bestellung.';
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          SUPABASE_URL + '/functions/v1/bestellung-verfolgen',
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': SUPABASE_KEY,
+              'Authorization': 'Bearer ' + SUPABASE_KEY
+            },
+            body: JSON.stringify({ tracking_token: token })
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.error || 'Status konnte nicht geladen werden.');
+        }
+
+        const status = data.bestellstatus;
+        statusName.textContent = statusTexte[status] || status || 'Unbekannt';
+        details.textContent =
+          (data.restaurant || 'Restaurant') + ' · ' +
+          (data.bestellart === 'lieferung' ? 'Lieferung' : 'Abholung');
+
+        document.getElementById('fortschritt').style.width =
+          (fortschrittWerte[status] ?? 0) + '%';
+
+        meldung.textContent = 'Der Status wird automatisch alle 10 Sekunden aktualisiert.';
+      } catch (error) {
+        console.error('Tracking-Fehler:', error);
+        meldung.textContent = error.message || 'Fehler beim Laden des Bestellstatus.';
+      }
+    }
+
+    statusLaden();
+    setInterval(statusLaden, 10000);
+  </script>
+
+</body>
+</html>
