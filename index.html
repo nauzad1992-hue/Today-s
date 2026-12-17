@@ -1073,9 +1073,29 @@ function euro(betrag) {
 
 function statusSetzen(text, klasse = '') {
   const status = document.getElementById('bestellStatus');
-  status.textContent = text;
   status.className = klasse;
+
+  const marker = 'https://todaysdelivery.de/tracking.html?token=';
+
+  if (text.includes(marker)) {
+    const teile = text.split(marker);
+    const link = marker + teile[1].split(/\s/)[0];
+
+    status.textContent = teile[0];
+
+    const a = document.createElement('a');
+    a.href = link;
+    a.textContent = 'Jetzt Bestellung verfolgen';
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+
+    status.appendChild(a);
+  } else {
+    status.textContent = text;
+  }
 }
+
+
 
 function bildFuerRestaurant(name) {
   const n = (name || '').toLowerCase();
@@ -1526,28 +1546,60 @@ async function bestellungAbsenden(event) {
     artikel: artikel.map(item => ({ id: item.id, menge: item.menge }))
   };
 
-  button.disabled = true;
-  button.textContent = 'Bestellung wird gesendet ...';
-  statusSetzen('Bitte warten ...');
-  try {
-    const { data, error } = await db.functions.invoke('bestellung-erstellen', { body: payload });
-    if (error) throw error;
-    if (!data || data.error || data.success === false) throw new Error(data && data.error ? data.error : 'Die Bestellung wurde nicht bestätigt.');
+ 
+button.disabled = true;
+button.textContent = 'Bestellung wird gesendet ...';
+statusSetzen('Bitte warten ...');
 
-    statusSetzen('Vielen Dank! Deine Bestellung wurde vom Server angenommen. Bestellnummer: ' + (data.bestellung_id || '–') + '. Bitte prüfe die Bestellbestätigung.', 'erfolg');
-    warenkorb = {};
-    aktuellesLiefergebiet = null;
-    warenkorbAktualisieren();
-    form.reset();
-    lieferadresseAnzeigen();
-  } catch (fehler) {
-    console.error('Bestellfehler:', fehler);
-    statusSetzen(fehler.message || 'Die Bestellung konnte nicht gesendet werden.', 'fehler');
-  } finally {
-    button.disabled = false;
-    button.textContent = 'Bestellung verbindlich absenden';
+try {
+  const { data, error } = await db.functions.invoke(
+    'bestellung-erstellen',
+    { body: payload }
+  );
+
+  if (error) throw error;
+
+  if (!data || data.error || data.success === false) {
+    throw new Error(
+      data && data.error
+        ? data.error
+        : 'Die Bestellung wurde nicht bestätigt.'
+    );
   }
+
+  if (!data.tracking_token) {
+    throw new Error('Bestellung gespeichert, aber der Tracking-Code fehlt. Bitte kontaktiere das Restaurant.');
+  }
+
+  const trackingLink =
+    'https://todaysdelivery.de/tracking.html?token=' +
+    encodeURIComponent(data.tracking_token);
+
+  statusSetzen(
+    'Vielen Dank! Deine Bestellung wurde angenommen. ' +
+    'Bestellnummer: ' + (data.bestellung_id || '–') +
+    '. Deinen Bestellstatus kannst du hier verfolgen: ' +
+    trackingLink,
+    'erfolg'
+  );
+
+  warenkorb = {};
+  aktuellesLiefergebiet = null;
+  warenkorbAktualisieren();
+  form.reset();
+  lieferadresseAnzeigen();
+
+} catch (fehler) {
+  console.error('Bestellfehler:', fehler);
+  statusSetzen(
+    fehler.message || 'Die Bestellung konnte nicht gesendet werden.',
+    'fehler'
+  );
+} finally {
+  button.disabled = false;
+  button.textContent = 'Bestellung verbindlich absenden';
 }
+
 
 function warenkorbSchliessen() {
   document.getElementById('basketOverlay').style.display = 'none';
