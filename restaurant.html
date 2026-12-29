@@ -611,6 +611,7 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let restaurant = null;
 let restaurantSettings = null;
 let allOrders = [];
+let customerById = new Map();
 let allMenuItems = [];
 let orderFilter = "alle";
 let alarmAktiviert = false;
