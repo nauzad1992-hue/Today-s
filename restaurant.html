@@ -435,7 +435,7 @@ footer {
             <p class="muted">Neue Bestellungen und laufende Aufträge.</p>
           </div>
           <div>
-            <button id="enableAlarm">Ton aktivieren</button>
+            <span id="alarmStatus" class="success">🔔 Bestellalarm bereit</span>
             <button id="refreshOrders" class="secondary">Aktualisieren</button>
           </div>
         </div>
@@ -700,10 +700,19 @@ $("loginForm").addEventListener("submit", async event => {
     setMessage("loginMessage", "Anmeldung fehlgeschlagen: " + error.message, "error");
     return;
   }
+setMessage("loginMessage", "");
 
-  setMessage("loginMessage", "");
-  await showDashboard(data.user);
+try {
+  audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  await audioContext.resume();
+  alarmAktiviert = audioContext.state === "running";
+} catch (error) {
+  alarmAktiviert = false;
+}
+
+await showDashboard(data.user);
 });
+
 
 async function showDashboard(user) {
   $("login").classList.add("hidden");
@@ -1043,7 +1052,7 @@ function alarmTon() {
   });
 }
 
-$("enableAlarm").addEventListener("click", async () => {
+
   if (!audioContext) {
     audioContext = new (window.AudioContext || window.webkitAudioContext)();
   }
