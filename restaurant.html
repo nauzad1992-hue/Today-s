@@ -1052,20 +1052,6 @@ function alarmTon() {
   });
 }
 
-
-  if (!audioContext) {
-    audioContext = new (window.AudioContext || window.webkitAudioContext)();
-  }
-  await audioContext.resume();
-  alarmAktiviert = true;
-  alarmTon();
-  $("enableAlarm").textContent = "Ton aktiviert";
-
-  if (alarmBestellungen.size && !alarmIntervall) {
-    alarmIntervall = setInterval(alarmTon, 1500);
-  }
-});
-
 /* Bestellungen laden */
 async function loadOrders() {
   if (!restaurant) return;
