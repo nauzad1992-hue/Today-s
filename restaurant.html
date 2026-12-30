@@ -692,6 +692,21 @@ $("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
   setMessage("loginMessage", "Anmeldung läuft …");
 
+  // Ton direkt durch den Klick auf „Anmelden“ im Browser freischalten.
+  try {
+    if (!audioContext) {
+      audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    await audioContext.resume();
+    alarmAktiviert = audioContext.state === "running";
+    $("alarmStatus").textContent = alarmAktiviert
+      ? "🔔 Bestellalarm aktiv"
+      : "🔕 Browser-Ton nicht freigegeben";
+  } catch (error) {
+    alarmAktiviert = false;
+    $("alarmStatus").textContent = "🔕 Browser-Ton nicht freigegeben";
+  }
+
   const {data, error} = await db.auth.signInWithPassword({
     email:$("email").value.trim(),
     password:$("password").value
@@ -701,17 +716,9 @@ $("loginForm").addEventListener("submit", async event => {
     setMessage("loginMessage", "Anmeldung fehlgeschlagen: " + error.message, "error");
     return;
   }
-setMessage("loginMessage", "");
 
-try {
-  audioContext = new (window.AudioContext || window.webkitAudioContext)();
-  await audioContext.resume();
-  alarmAktiviert = audioContext.state === "running";
-} catch (error) {
-  alarmAktiviert = false;
-}
-
-await showDashboard(data.user);
+  setMessage("loginMessage", "");
+  await showDashboard(data.user);
 });
 
 
@@ -1033,23 +1040,28 @@ function refreshPauseDisplay() {
     });
 }
 
-/* Bestellton */
+/* Deutlicher, wiederholter Bestellalarm */
 function alarmTon() {
-  if (!alarmAktiviert || !audioContext) return;
+  if (!alarmAktiviert || !audioContext || audioContext.state !== "running") return;
 
   const now = audioContext.currentTime;
-  [0,0.35].forEach(delay => {
+  // Drei kurze, aufsteigende Signaltöne – gut hörbar im Restaurant.
+  [
+    {delay:0, frequency:880},
+    {delay:0.22, frequency:1046.5},
+    {delay:0.44, frequency:1318.5}
+  ].forEach(note => {
     const oscillator = audioContext.createOscillator();
     const gain = audioContext.createGain();
     oscillator.connect(gain);
     gain.connect(audioContext.destination);
-    oscillator.type = "sine";
-    oscillator.frequency.setValueAtTime(1046.5, now + delay);
-    gain.gain.setValueAtTime(0.001, now + delay);
-    gain.gain.linearRampToValueAtTime(0.2, now + delay + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.3);
-    oscillator.start(now + delay);
-    oscillator.stop(now + delay + 0.32);
+    oscillator.type = "triangle";
+    oscillator.frequency.setValueAtTime(note.frequency, now + note.delay);
+    gain.gain.setValueAtTime(0.001, now + note.delay);
+    gain.gain.linearRampToValueAtTime(0.32, now + note.delay + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + note.delay + 0.19);
+    oscillator.start(now + note.delay);
+    oscillator.stop(now + note.delay + 0.21);
   });
 }
 
@@ -1095,17 +1107,12 @@ if (customerIds.length) {
     .in("id", customerIds);
 
   if (customerError) {
-    setMessage(
-      "ordersMessage",
-      "Kundendaten konnten nicht geladen werden: " + customerError.message,
-      "error"
-    );
-    return;
+    console.error("Kundendaten konnten nicht geladen werden:", customerError);
+  } else {
+    (customers || []).forEach(customer => {
+      customerById.set(customer.id, customer);
+    });
   }
-
-  (customers || []).forEach(customer => {
-    customerById.set(customer.id, customer);
-  });
 }
   if (ersterAbruf) {
     allOrders.forEach(order => bekannteBestellungen.add(order.id));
@@ -1188,10 +1195,17 @@ function renderOrders(positions) {
       – ${safe(item["Gesamtpreis"])} €</li>
     `).join("");
 
+    const customer = customerById.get(order.kunden_id);
+    const customerName = customer
+      ? `${customer.vorname || ""} ${customer.nachname || ""}`.trim()
+      : "Kundendaten nicht verfügbar";
+
     const card = document.createElement("article");
     card.className = "order-card";
     card.innerHTML = `
       <h3>Bestellung ${safe(String(order.id).slice(0,8))}</h3>
+      <p><b>Kunde:</b> ${safe(customerName || "Kundendaten nicht verfügbar")}</p>
+      <p><b>Telefon:</b> ${safe(customer?.telefon || "Keine Angabe")}</p>
       <p><b>Status:</b> ${safe(order.bestellstatus)}</p>
       <p><b>Gesamtpreis:</b> ${safe(order.gesamtpreis)} €</p>
       <p><b>Zahlungsart:</b> ${safe(order.zahlungsart)}</p>
@@ -1511,9 +1525,35 @@ db.auth.getSession().then(async ({data,error}) => {
     return;
   }
   if (data.session) {
+    $("alarmStatus").textContent = "🔔 Bestellalarm – Ton wird beim ersten Klick freigegeben";
     await showDashboard(data.session.user);
   }
 });
+
+// Bei automatisch wiederhergestellter Sitzung den Ton beim ersten echten Klick freigeben.
+async function alarmTonFreigeben() {
+  if (alarmAktiviert) return;
+  try {
+    if (!audioContext) {
+      audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    await audioContext.resume();
+    alarmAktiviert = audioContext.state === "running";
+    $("alarmStatus").textContent = alarmAktiviert
+      ? "🔔 Bestellalarm aktiv"
+      : "🔕 Browser-Ton nicht freigegeben";
+    if (alarmAktiviert && alarmBestellungen.size && !alarmIntervall) {
+      alarmTon();
+      alarmIntervall = setInterval(alarmTon, 1500);
+    }
+  } catch (error) {
+    alarmAktiviert = false;
+    $("alarmStatus").textContent = "🔕 Browser-Ton nicht freigegeben";
+  }
+}
+
+document.addEventListener("pointerdown", alarmTonFreigeben, {once:true});
+document.addEventListener("keydown", alarmTonFreigeben, {once:true});
 </script>
 </body>
 </html>
