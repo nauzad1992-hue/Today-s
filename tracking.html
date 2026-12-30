@@ -7,57 +7,114 @@
   <style>
     * { box-sizing: border-box; }
     body {
-      margin: 0; min-height: 100vh; background: #101312; color: #fff;
-      font-family: Arial, sans-serif; display: flex; align-items: center;
-      justify-content: center; padding: 20px;
+      margin: 0;
+      min-height: 100vh;
+      background: #101312;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
     }
     .karte {
-      width: 100%; max-width: 520px; background: #1b211e;
-      border: 1px solid #303a33; border-radius: 18px; padding: 30px;
+      width: 100%;
+      max-width: 520px;
+      background: #1b211e;
+      border: 1px solid #303a33;
+      border-radius: 18px;
+      padding: 30px;
       text-align: center;
     }
     .logo { color: #39e75f; font-size: 27px; font-weight: bold; margin-bottom: 12px; }
     h1 { font-size: 25px; margin-bottom: 10px; }
     .hinweis { color: #b8c2bb; line-height: 1.5; }
     .status {
-      margin: 28px 0; padding: 20px; background: #111713;
-      border-radius: 12px; border: 1px solid #35443a;
+      margin: 28px 0;
+      padding: 20px;
+      background: #111713;
+      border-radius: 12px;
+      border: 1px solid #35443a;
     }
     .status-name { color: #39e75f; font-size: 24px; font-weight: bold; margin: 10px 0; }
     .details { color: #c8d0ca; line-height: 1.8; }
-    .ladebalken { height: 7px; background: #303a33; border-radius: 10px; overflow: hidden; margin-top: 20px; }
-    .ladebalken div { height: 100%; width: 0; background: #39e75f; transition: width .3s; }
+    .ladebalken {
+      height: 7px;
+      background: #303a33;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 20px;
+    }
+    .ladebalken div {
+      height: 100%;
+      width: 0;
+      background: #39e75f;
+      transition: width .3s;
+    }
     .meldung { color: #ffb4a9; margin-top: 20px; line-height: 1.5; }
     a { color: #39e75f; text-decoration: none; }
     .zurueck {
-      display: inline-block; margin-top: 24px; padding: 12px 20px;
-      border: 1px solid #39e75f; border-radius: 9px;
+      display: inline-block;
+      margin-top: 24px;
+      padding: 12px 20px;
+      border: 1px solid #39e75f;
+      border-radius: 9px;
     }
     .bewertung {
-      display: none; margin-top: 24px; padding: 22px; background: #111713;
-      border: 1px solid #35443a; border-radius: 12px; text-align: left;
+      display: none;
+      margin-top: 24px;
+      padding: 22px;
+      background: #111713;
+      border: 1px solid #35443a;
+      border-radius: 12px;
+      text-align: left;
     }
     .bewertung h2 { margin: 0 0 8px; text-align: center; font-size: 21px; }
     .bewertung p { color: #b8c2bb; line-height: 1.5; text-align: center; }
     .sterne { display: flex; justify-content: center; gap: 8px; margin: 16px 0; }
     .stern {
-      border: 0; background: transparent; color: #647068; font-size: 38px;
-      cursor: pointer; padding: 2px; line-height: 1;
+      border: 0;
+      background: transparent;
+      color: #647068;
+      font-size: 38px;
+      cursor: pointer;
+      padding: 2px;
+      line-height: 1;
     }
     .stern.aktiv { color: #39e75f; }
+    .stern:disabled { cursor: default; opacity: .8; }
     label { display: block; color: #dce5de; margin: 12px 0 7px; }
     textarea {
-      width: 100%; min-height: 95px; resize: vertical; border-radius: 9px;
-      border: 1px solid #405047; background: #1b211e; color: #fff;
-      padding: 12px; font: inherit;
+      width: 100%;
+      min-height: 95px;
+      resize: vertical;
+      border-radius: 9px;
+      border: 1px solid #405047;
+      background: #1b211e;
+      color: #fff;
+      padding: 12px;
+      font: inherit;
     }
     .absenden {
-      width: 100%; margin-top: 14px; padding: 13px; border: 0;
-      border-radius: 9px; background: #39e75f; color: #101312;
-      font-size: 16px; font-weight: bold; cursor: pointer;
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px;
+      border: 0;
+      border-radius: 9px;
+      background: #39e75f;
+      color: #101312;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
     }
     .absenden:disabled { opacity: .55; cursor: not-allowed; }
-    .bewertung-meldung { min-height: 22px; margin-top: 12px; text-align: center; color: #c8d0ca; line-height: 1.4; }
+    .bewertung-meldung {
+      min-height: 22px;
+      margin-top: 12px;
+      text-align: center;
+      color: #c8d0ca;
+      line-height: 1.4;
+    }
   </style>
 </head>
 <body>
@@ -70,72 +127,92 @@
       <div>Aktueller Bestellstatus</div>
       <div class="status-name" id="statusName">Wird geladen ...</div>
       <div class="details" id="details"></div>
-      <div class="ladebalken"><div id="fortschritt"></div></div>
+      <div class="ladebalken">
+        <div id="fortschritt"></div>
+      </div>
     </section>
 
     <section class="bewertung" id="bewertung">
       <h2>Wie war deine Bestellung?</h2>
       <p id="bewertungHinweis">Deine Bestellung ist abgeschlossen. Bewerte das Restaurant mit 1 bis 5 Sternen.</p>
       <div class="sterne" role="group" aria-label="Sternebewertung">
-        <button class="stern" type="button" data-rating="1" aria-label="1 Stern">★</button>
-        <button class="stern" type="button" data-rating="2" aria-label="2 Sterne">★</button>
-        <button class="stern" type="button" data-rating="3" aria-label="3 Sterne">★</button>
-        <button class="stern" type="button" data-rating="4" aria-label="4 Sterne">★</button>
-        <button class="stern" type="button" data-rating="5" aria-label="5 Sterne">★</button>
+        <button class="stern" type="button" data-rating="1" aria-label="1 Stern" aria-pressed="false">★</button>
+        <button class="stern" type="button" data-rating="2" aria-label="2 Sterne" aria-pressed="false">★</button>
+        <button class="stern" type="button" data-rating="3" aria-label="3 Sterne" aria-pressed="false">★</button>
+        <button class="stern" type="button" data-rating="4" aria-label="4 Sterne" aria-pressed="false">★</button>
+        <button class="stern" type="button" data-rating="5" aria-label="5 Sterne" aria-pressed="false">★</button>
       </div>
       <label for="kommentar">Dein Kommentar (optional)</label>
       <textarea id="kommentar" maxlength="1000" placeholder="Was hat dir gefallen?"></textarea>
       <button class="absenden" id="bewertungAbsenden" type="button">Bewertung absenden</button>
-      <div class="bewertung-meldung" id="bewertungMeldung" role="status"></div>
+      <div class="bewertung-meldung" id="bewertungMeldung" role="status" aria-live="polite"></div>
     </section>
 
-    <div class="meldung" id="meldung" role="status"></div>
+    <div class="meldung" id="meldung" role="status" aria-live="polite"></div>
     <a class="zurueck" href="https://todaysdelivery.de/">Zur Startseite</a>
   </main>
 
   <script>
     const SUPABASE_URL = 'https://jixaweqwpftandbqtpxf.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_th-B1pPaF8_ppzeTIfAUqA_YqsbjJ4Z';
-    const token = new URLSearchParams(location.search).get('token');
+
+    const token = new URLSearchParams(window.location.search).get('token');
 
     const statusTexte = {
-      neu: 'Neue Bestellung', angenommen: 'Angenommen',
-      in_zubereitung: 'Wird zubereitet', unterwegs: 'Ist unterwegs',
-      fertig: 'Fertig', abgelehnt: 'Abgelehnt'
+      neu: 'Neue Bestellung',
+      angenommen: 'Angenommen',
+      in_zubereitung: 'Wird zubereitet',
+      unterwegs: 'Ist unterwegs',
+      fertig: 'Fertig',
+      abgelehnt: 'Abgelehnt'
     };
+
     const fortschrittWerte = {
-      neu: 10, angenommen: 25, in_zubereitung: 50,
-      unterwegs: 75, fertig: 100, abgelehnt: 0
+      neu: 10,
+      angenommen: 25,
+      in_zubereitung: 50,
+      unterwegs: 75,
+      fertig: 100,
+      abgelehnt: 0
     };
 
     let ausgewaehlteBewertung = 0;
     let bereitsBewertet = false;
+    let bewertungWirdGesendet = false;
 
+    const statusName = document.getElementById('statusName');
+    const details = document.getElementById('details');
+    const meldung = document.getElementById('meldung');
     const bewertungBox = document.getElementById('bewertung');
     const bewertungHinweis = document.getElementById('bewertungHinweis');
     const bewertungMeldung = document.getElementById('bewertungMeldung');
     const absendenButton = document.getElementById('bewertungAbsenden');
+    const kommentar = document.getElementById('kommentar');
+    const sternButtons = Array.from(document.querySelectorAll('.stern'));
 
-    document.querySelectorAll('.stern').forEach(button => {
+    function sterneAktualisieren() {
+      sternButtons.forEach(button => {
+        const aktiv = Number(button.dataset.rating) <= ausgewaehlteBewertung;
+        button.classList.toggle('aktiv', aktiv);
+        button.setAttribute('aria-pressed', String(Number(button.dataset.rating) === ausgewaehlteBewertung));
+      });
+    }
+
+    function bewertungSperren() {
+      sternButtons.forEach(button => { button.disabled = true; });
+      kommentar.disabled = true;
+      absendenButton.disabled = true;
+    }
+
+    sternButtons.forEach(button => {
       button.addEventListener('click', () => {
+        if (bereitsBewertet || bewertungWirdGesendet) return;
         ausgewaehlteBewertung = Number(button.dataset.rating);
         sterneAktualisieren();
       });
     });
 
-    function sterneAktualisieren() {
-      document.querySelectorAll('.stern').forEach(button => {
-        const aktiv = Number(button.dataset.rating) <= ausgewaehlteBewertung;
-        button.classList.toggle('aktiv', aktiv);
-        button.setAttribute('aria-pressed', String(aktiv));
-      });
-    }
-
     async function statusLaden() {
-      const statusName = document.getElementById('statusName');
-      const details = document.getElementById('details');
-      const meldung = document.getElementById('meldung');
-
       if (!token) {
         statusName.textContent = 'Tracking-Code fehlt';
         meldung.textContent = 'Bitte öffne den persönlichen Tracking-Link aus deiner Bestellung.';
@@ -152,29 +229,33 @@
           },
           body: JSON.stringify({ tracking_token: token })
         });
+
         const data = await response.json();
+
         if (!response.ok || !data.success) {
           throw new Error(data.error || 'Status konnte nicht geladen werden.');
         }
 
         const status = data.bestellstatus;
         statusName.textContent = statusTexte[status] || status || 'Unbekannt';
-        details.textContent = (data.restaurant || 'Restaurant') + ' · ' +
+        details.textContent =
+          (data.restaurant || 'Restaurant') + ' · ' +
           (data.bestellart === 'lieferung' ? 'Lieferung' : 'Abholung');
+
         document.getElementById('fortschritt').style.width =
           (fortschrittWerte[status] ?? 0) + '%';
 
         if (status === 'fertig') {
           bewertungBox.style.display = 'block';
+
           if (data.bewertet) {
             bereitsBewertet = true;
             bewertungHinweis.textContent = 'Vielen Dank! Diese Bestellung wurde bereits bewertet.';
-            document.querySelectorAll('.stern').forEach(button => button.disabled = true);
-            document.getElementById('kommentar').disabled = true;
-            absendenButton.disabled = true;
             bewertungMeldung.textContent = 'Eine zweite Bewertung ist nicht möglich.';
-          } else if (!bereitsBewertet) {
-            bewertungHinweis.textContent = 'Deine Bestellung ist abgeschlossen. Bewerte das Restaurant mit 1 bis 5 Sternen.';
+            bewertungSperren();
+          } else if (!bereitsBewertet && !bewertungWirdGesendet) {
+            bewertungHinweis.textContent =
+              'Deine Bestellung ist abgeschlossen. Bewerte das Restaurant mit 1 bis 5 Sternen.';
           }
         } else {
           bewertungBox.style.display = 'none';
@@ -188,12 +269,14 @@
     }
 
     async function bewertungAbsenden() {
-      if (!token) return;
+      if (!token || bereitsBewertet || bewertungWirdGesendet) return;
+
       if (ausgewaehlteBewertung < 1 || ausgewaehlteBewertung > 5) {
         bewertungMeldung.textContent = 'Bitte wähle zuerst 1 bis 5 Sterne aus.';
         return;
       }
 
+      bewertungWirdGesendet = true;
       absendenButton.disabled = true;
       bewertungMeldung.textContent = 'Bewertung wird gesendet ...';
 
@@ -208,37 +291,41 @@
           body: JSON.stringify({
             tracking_token: token,
             rating: ausgewaehlteBewertung,
-            comment: document.getElementById('kommentar').value.trim()
+            comment: kommentar.value.trim()
           })
         });
 
         const data = await response.json();
+
         if (!response.ok || !data.success) {
-          throw new Error(data.error || 'Bewertung konnte nicht gespeichert werden.');
+          const error = new Error(data.error || 'Bewertung konnte nicht gespeichert werden.');
+          error.status = response.status;
+          throw error;
         }
 
         bereitsBewertet = true;
         bewertungHinweis.textContent = 'Vielen Dank für deine Bewertung!';
         bewertungMeldung.textContent = 'Deine Bewertung wurde erfolgreich gespeichert.';
-        document.querySelectorAll('.stern').forEach(button => button.disabled = true);
-        document.getElementById('kommentar').disabled = true;
-        absendenButton.disabled = true;
+        bewertungSperren();
       } catch (error) {
-        bewertungMeldung.textContent = error.message || 'Fehler beim Speichern.';
-        absendenButton.disabled = false;
-        if (responseStatusIstKonflikt(error)) {
-          absendenButton.disabled = true;
+        console.error('Bewertung-Fehler:', error);
+        bewertungMeldung.textContent = error.message || 'Fehler beim Speichern der Bewertung.';
+
+        if (error.status === 409 || /bereits bewertet/i.test(error.message || '')) {
+          bereitsBewertet = true;
+          bewertungSperren();
+        } else {
+          absendenButton.disabled = false;
         }
+      } finally {
+        bewertungWirdGesendet = false;
       }
     }
 
-    function responseStatusIstKonflikt(error) {
-      return /bereits bewertet/i.test(error.message || '');
-    }
-
     absendenButton.addEventListener('click', bewertungAbsenden);
+
     statusLaden();
-    setInterval(statusLaden, 10000);
+    window.setInterval(statusLaden, 10000);
   </script>
 </body>
 </html>
